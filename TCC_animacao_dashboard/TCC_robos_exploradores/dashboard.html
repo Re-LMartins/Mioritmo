@@ -1,0 +1,1348 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Robôs Exploradores · painel clínico</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%A4%96%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* identidade "Robos Exploradores": navy do contorno, lilas do bioma 1 e as cores dos robos */
+  --tinta:#1E1B3A; --tinta-2:#3A3570;
+  --menta:#CDB6F0; --menta-2:#F3ECFF;
+  --papel:#FAF8FF; --sup:#FFFFFF; --texto:#1E1B3A; --texto-2:#5E5986; --linha:#E2DAF3;
+  --perfect:#E07B00; --early:#2F80FF; --late:#7A4FE0; --cedo:#E0457B; --tarde:#9C2F6B; --miss:#D33A2C; --fora:#7A7398;
+  --ouro:#F2B200; --ok:#1F9D6B; --alerta:#D2541E;
+  --faisca:#FFC93C; --bloco:#FF4F8B; --bip:#2F80FF; --claro:#D9D3F7; --serie:#3A3570;
+  --fonte:"Atkinson Hyperlegible Next","Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --tinta:#120F26; --tinta-2:#2A2650; --menta:#8C78C8; --menta-2:#221D3D;
+    --papel:#0F0C1F; --sup:#191530; --texto:#ECE8FA; --texto-2:#ABA4CC; --linha:#2E2850;
+    --perfect:#FFA23C; --early:#6FA8FF; --late:#A98BFF; --cedo:#FF7AA6; --tarde:#E06AA8; --miss:#FF7A66; --fora:#A39CC2; --ouro:#FFD24D; --ok:#4FD19A; --alerta:#FF8A5D; --serie:#B7A8F5;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --tinta:#120F26; --tinta-2:#2A2650; --menta:#8C78C8; --menta-2:#221D3D;
+  --papel:#0F0C1F; --sup:#191530; --texto:#ECE8FA; --texto-2:#ABA4CC; --linha:#2E2850;
+  --perfect:#FFA23C; --early:#6FA8FF; --late:#A98BFF; --cedo:#FF7AA6; --tarde:#E06AA8; --miss:#FF7A66; --fora:#A39CC2; --ouro:#FFD24D; --ok:#4FD19A; --alerta:#FF8A5D; --serie:#B7A8F5;
+  color-scheme:dark;
+}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--papel);color:var(--texto);font-family:var(--fonte);font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--perfect);outline-offset:2px}
+
+/* Cabeçalho */
+.topo{background:var(--tinta);color:#fff;padding:14px clamp(16px,4vw,40px) 0}
+.topo-linha{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;max-width:1200px;margin:0 auto}
+.marca h1{margin:0;font-size:1.35rem;font-weight:800;letter-spacing:-.01em}
+.marca p{margin:2px 0 0;color:var(--claro);font-size:.95rem}
+.marca h1 small{font-weight:600;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--faisca);display:block;margin-bottom:2px}
+.conexao{display:flex;align-items:center;gap:8px;font-size:.9rem;background:rgba(255,255,255,.08);padding:6px 12px;border-radius:999px}
+.conexao i{width:10px;height:10px;border-radius:50%;background:#8aa;display:inline-block}
+.conexao.on i{background:#5BE0A6;box-shadow:0 0 0 3px rgba(91,224,166,.25)}
+.conexao.off i{background:#F07A66}
+.conexao.demo i{background:var(--ouro)}
+nav.abas{display:flex;gap:2px;max-width:1200px;margin:14px auto 0;overflow-x:auto}
+nav.abas button{background:none;border:0;color:var(--claro);padding:10px 16px;border-radius:10px 10px 0 0;cursor:pointer;white-space:nowrap;font-weight:600}
+nav.abas button[aria-selected="true"]{background:var(--papel);color:var(--texto)}
+nav.abas button:hover:not([aria-selected="true"]){background:rgba(255,255,255,.08)}
+
+main{max-width:1200px;margin:0 auto;padding:24px clamp(16px,4vw,40px) 60px}
+section[hidden]{display:none}
+h2{font-size:1.5rem;margin:0 0 4px;font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.1rem;margin:0 0 10px;font-weight:700}
+.sub{color:var(--texto-2);margin:0 0 20px;max-width:70ch}
+.aviso{background:color-mix(in srgb,var(--ouro) 18%,var(--sup));border:1px solid color-mix(in srgb,var(--ouro) 50%,var(--linha));padding:10px 14px;border-radius:10px;margin-bottom:18px;font-size:.95rem}
+
+/* ---------- Tempo real ---------- */
+.palco{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:20px;align-items:stretch}
+@media (max-width:760px){.palco{grid-template-columns:1fr}}
+.contracao{background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center}
+.disco{width:160px;height:160px;border-radius:50%;border:6px solid var(--menta);display:grid;place-items:center;transition:background .08s,border-color .08s,transform .08s;background:var(--menta-2)}
+.disco span{font-size:1.1rem;font-weight:800;color:var(--texto-2)}
+.contracao.ativa .disco{background:var(--bip);border-color:color-mix(in srgb,var(--bip) 60%,#fff);transform:scale(1.04)}
+.contracao.calibrando .disco{border-style:dashed}
+.contracao.ativa .disco span{color:#fff}
+.contracao small{color:var(--texto-2)}
+
+.ritmo{background:var(--tinta);color:#fff;border-radius:18px;padding:22px;display:flex;flex-direction:column;gap:18px}
+.lampadas{display:flex;gap:14px}
+.lampada{flex:1;border-radius:14px;padding:12px 10px 14px;text-align:center;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.12)}
+.lampada::before{content:"";display:block;width:12px;height:12px;border-radius:50%;margin:0 auto 8px;background:color-mix(in srgb,var(--rc) 35%,transparent);border:2px solid rgba(255,255,255,.25)}
+.lampada b{display:block;font-size:1.45rem;font-weight:800;line-height:1.1}
+.lampada small{color:var(--claro);font-size:.85rem}
+.lampada.acesa{background:var(--rc);color:#1E1B3A;border-color:#fff}
+.lampada.acesa::before{background:#fff;box-shadow:0 0 0 5px color-mix(in srgb,#fff 35%,transparent)}
+.lampada.acesa small{color:#1E1B3A}
+.lampada.alvo.acesa{color:#fff}
+.lampada.alvo.acesa small{color:#fff}
+.veredito{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;min-height:64px}
+.veredito .rotulo{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:800;letter-spacing:-.02em;line-height:1}
+.veredito .dt{font-size:1.25rem;color:var(--claro)}
+.veredito.pop .rotulo{animation:pop .35s ease-out}
+@keyframes pop{0%{transform:scale(1.25)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.veredito.pop .rotulo{animation:none}.disco{transition:none}}
+.numeros{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+.numeros div{padding:0 12px;border-left:1px solid rgba(255,255,255,.15)}
+.numeros div:first-child{border-left:0;padding-left:0}
+@media (max-width:520px){.numeros{grid-template-columns:1fr 1fr;row-gap:12px}.numeros div:nth-child(3){border-left:0;padding-left:0}}
+.numeros b{display:block;font-size:1.7rem;font-weight:800;line-height:1.15}
+.numeros small{color:var(--claro);font-size:.85rem}
+.numeros .combo b{color:var(--faisca)}
+
+.faixa{margin-top:20px;background:var(--sup);border:1px solid var(--linha);border-radius:18px;padding:18px 20px}
+.faixa-cab{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px}
+.legenda{display:flex;gap:14px;flex-wrap:wrap;font-size:.88rem;color:var(--texto-2)}
+.legenda span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;background:var(--c)}
+.parciais{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin-top:18px}
+.parciais div{border-left:3px solid var(--menta);padding-left:12px}
+.parciais b{display:block;font-size:1.35rem;font-weight:800}
+.parciais small{color:var(--texto-2)}
+.acoes{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{background:var(--tinta);color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--sup);color:var(--texto);border:1px solid var(--linha)}
+.btn.perigo{background:var(--miss)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+
+/* ---------- Treino com IA (postura) ---------- */
+.postura{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:820px){.postura{grid-template-columns:1fr}}
+.video-wrap{position:relative;width:100%;aspect-ratio:4/3;background:#000;border-radius:12px;overflow:hidden}
+.video-wrap video,.video-wrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.video-wrap video{object-fit:contain;transform:scaleX(-1)}
+.video-wrap canvas{transform:scaleX(-1);pointer-events:none}
+.po-status{position:absolute;top:10px;left:10px;z-index:2;display:flex;align-items:center;gap:8px;background:rgba(18,15,38,.8);color:#fff;padding:6px 12px;border-radius:999px;font-size:.9rem;font-weight:700}
+.po-dot{width:10px;height:10px;border-radius:50%;background:#8C8AA8;flex:none}
+.po-dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}
+.po-dot.bad{background:var(--miss);box-shadow:0 0 8px var(--miss)}
+.poMsg{min-height:1.5em;color:var(--texto-2);font-size:.92rem;margin:12px 0 0}
+.poMsg.erro{color:var(--miss)}
+.po-check{flex-direction:row!important;flex-wrap:wrap;align-items:center;gap:6px 10px;font-weight:700}
+.po-check input{width:18px;height:18px;margin:0}
+.po-check span{flex-basis:100%;padding-left:28px}
+.postura .parciais{grid-template-columns:1fr 1fr;margin-top:6px}
+
+/* ---------- Painéis gerais ---------- */
+.grade{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.painel{background:var(--sup);border:1px solid var(--linha);border-radius:14px;padding:18px}
+.painel.largo{grid-column:1/-1}
+.painel p.nota{color:var(--texto-2);font-size:.9rem;margin:6px 0 0}
+.indicadores{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;background:var(--sup);border:1px solid var(--linha);border-radius:14px;margin-bottom:18px;overflow:hidden}
+.ind{padding:14px 16px;border-right:1px solid var(--linha);border-bottom:1px solid var(--linha)}
+.ind small{display:block;color:var(--texto-2);font-size:.86rem}
+.ind b{display:block;font-size:1.55rem;font-weight:800;line-height:1.2}
+.ind em{font-style:normal;font-size:.86rem;color:var(--texto-2)}
+.ind em.bom{color:var(--ok)} .ind em.ruim{color:var(--alerta)}
+.seletor{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:18px}
+.seletor select,.seletor input,.form input,.form select{background:var(--sup);border:1px solid var(--linha);border-radius:8px;padding:8px 10px}
+.grafico svg{display:block;width:100%;height:auto;overflow:visible}
+.grafico text{font-family:var(--fonte);fill:var(--texto-2);font-size:12px}
+.vazio{padding:28px;text-align:center;color:var(--texto-2);border:1px dashed var(--linha);border-radius:12px}
+.rolagem{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.93rem}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--linha);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:700;color:var(--texto-2);font-size:.86rem}
+tbody tr:hover{background:var(--menta-2)}
+td button{background:none;border:0;color:var(--miss);cursor:pointer;padding:2px 6px;border-radius:6px}
+.lnk{background:none;border:0;color:var(--early);cursor:pointer;padding:0;text-decoration:underline}
+.pilula{display:inline-block;padding:1px 9px;border-radius:999px;font-size:.84rem;font-weight:700}
+.pilula.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pilula.nao{background:color-mix(in srgb,var(--alerta) 16%,transparent);color:var(--alerta)}
+
+/* Calendário de adesão */
+.calendario{display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;font-size:.8rem;max-width:460px}
+.calendario .d{aspect-ratio:1;border-radius:6px;background:var(--menta-2);display:grid;place-items:center;color:var(--texto-2)}
+.calendario .d.n1{background:color-mix(in srgb,var(--ok) 35%,var(--menta-2));color:var(--texto)}
+.calendario .d.n2{background:color-mix(in srgb,var(--ok) 65%,var(--menta-2));color:#fff}
+.calendario .d.n3{background:var(--ok);color:#fff}
+.calendario .d.fut{opacity:.35}
+.calendario .h{color:var(--texto-2);text-align:center}
+.calendario .s{color:var(--texto-2);padding-right:6px;align-self:center;white-space:nowrap}
+
+/* Formulário */
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 20px;max-width:820px}
+.form label{display:flex;flex-direction:column;gap:4px;font-weight:600;font-size:.95rem}
+.form label span{font-weight:400;color:var(--texto-2);font-size:.86rem}
+details{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:12px 16px;margin-top:10px;max-width:820px}
+details summary{cursor:pointer;font-weight:700}
+details p,details li{color:var(--texto-2);max-width:75ch}
+
+/* Relatório */
+.folha{background:#fff;color:#1E1B3A;border:1px solid var(--linha);border-radius:6px;padding:clamp(18px,4vw,44px);max-width:900px}
+.folha h2{color:#1E1B3A}
+.folha .cab{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #1E1B3A;padding-bottom:12px;margin-bottom:18px}
+.folha .cab dl{display:grid;grid-template-columns:auto auto;gap:2px 12px;margin:0;font-size:.93rem}
+.folha dt{color:#5E5986}
+.folha dd{margin:0;font-weight:700}
+.folha h3{margin-top:26px;color:#1E1B3A;border-bottom:1px solid #E2DAF3;padding-bottom:4px}
+.folha table th{color:#5E5986}
+.folha td,.folha th{border-color:#ECE6F7}
+.folha .grafico text{fill:#5E5986}
+.folha .sintese{font-size:1.02rem;line-height:1.6;max-width:75ch}
+.folha .notas{min-height:90px;border:1px dashed #CFC5E8;border-radius:6px;padding:10px;white-space:pre-wrap}
+.folha .assinatura{margin-top:56px;display:flex;gap:40px;flex-wrap:wrap}
+.folha .assinatura div{flex:1;min-width:220px;border-top:1px solid #1E1B3A;padding-top:4px;font-size:.9rem;color:#5E5986}
+.melhor{color:#1E8757;font-weight:700}.pior{color:#B6461F;font-weight:700}
+
+@media print{
+  @page{size:A4;margin:14mm}
+  body{background:#fff}
+  .topo,.nao-imprimir,section:not(#aba-relatorio){display:none!important}
+  main{padding:0;max-width:none}
+  #aba-relatorio{display:block!important}
+  .folha{border:0;padding:0;max-width:none}
+  .folha h3{break-after:avoid}
+  .painel,.grafico,table{break-inside:avoid}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .folha .notas{border-color:#ccc}
+  .folha table{font-size:10.5px}
+  .folha th,.folha td{padding:4px 5px}
+  .folha .rolagem{overflow:visible}
+}
+</style>
+</head>
+<body>
+<header class="topo">
+  <div class="topo-linha">
+    <div class="marca">
+      <h1><small>FisioRitmo</small>Robôs Exploradores</h1>
+      <p id="nomePaciente">Paciente não informado</p>
+    </div>
+    <div class="conexao" id="conexao" role="status"><i></i><span>Conectando…</span></div>
+  </div>
+  <nav class="abas" role="tablist" aria-label="Seções do painel">
+    <button role="tab" data-aba="aovivo" aria-selected="true">Tempo real</button>
+    <button role="tab" data-aba="treino" aria-selected="false">Treino com IA</button>
+    <button role="tab" data-aba="sessao" aria-selected="false">Sessão</button>
+    <button role="tab" data-aba="progressao" aria-selected="false">Progressão</button>
+    <button role="tab" data-aba="adesao" aria-selected="false">Adesão</button>
+    <button role="tab" data-aba="relatorio" aria-selected="false">Relatório</button>
+    <button role="tab" data-aba="ajustes" aria-selected="false">Ajustes</button>
+  </nav>
+</header>
+
+<main>
+  <div id="avisoDemo" class="aviso nao-imprimir" hidden>Modo demonstração: os dados abaixo são simulados. Para ver os dados reais, abra o endereço mostrado no rodapé da tela inicial do jogo (por exemplo, http://fisioritmo.local).</div>
+
+  <!-- ================= TEMPO REAL ================= -->
+  <section id="aba-aovivo">
+    <div class="palco">
+      <div class="contracao" id="contracao">
+        <div class="disco"><span id="contracaoTxt">Repouso</span></div>
+        <div>
+          <strong id="contracaoTitulo">Músculo em repouso</strong><br>
+          <small id="estadoJogo">Aguardando início da sessão</small>
+        </div>
+      </div>
+      <div class="ritmo">
+        <div class="lampadas" aria-label="Robô que está cantando agora">
+          <div class="lampada" id="lampFaisca" style="--rc:var(--faisca)"><b>Faísca</b><small>1ª nota · salta</small></div>
+          <div class="lampada" id="lampBloco" style="--rc:var(--bloco)"><b>Bloco</b><small>2ª nota · salta</small></div>
+          <div class="lampada alvo" id="lampBip" style="--rc:var(--bip)"><b>Bip</b><small>avisa: sua vez!</small></div>
+        </div>
+        <div class="veredito" id="veredito" aria-live="polite">
+          <span class="rotulo" id="vereditoTxt">—</span>
+          <span class="dt" id="vereditoDt">aguardando a primeira resposta</span>
+        </div>
+        <div class="numeros">
+          <div class="combo"><b id="nCombo">0</b><small>combo atual</small></div>
+          <div><b id="nBpm">—</b><small>BPM · <span id="nNivel">—</span></small></div>
+          <div><b id="nScore">0</b><small>energia</small></div>
+          <div><b id="nTempo">0:00</b><small id="nPortais">tempo de sessão</small></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="faixa">
+      <div class="faixa-cab">
+        <h3>Onde caiu cada contração</h3>
+        <div class="legenda">
+          <span style="--c:var(--cedo)">Cedo</span>
+          <span style="--c:var(--early)">Bom (antes)</span>
+          <span style="--c:var(--perfect)">Perfeito</span>
+          <span style="--c:var(--late)">Bom (depois)</span>
+          <span style="--c:var(--tarde)">Tarde</span>
+          <span style="--c:var(--fora)">Fora do tempo</span>
+        </div>
+      </div>
+      <div class="grafico" id="gFaixa"></div>
+      <div class="parciais">
+        <div><b id="pAcerto">—</b><small>acerto até agora</small></div>
+        <div><b id="pDt">—</b><small>desvio médio (Δt)</small></div>
+        <div><b id="pJitter">—</b><small>variabilidade (jitter)</small></div>
+        <div><b id="pMiss">0</b><small>sem contração · <span id="pCT">0</span> cedo/tarde · <span id="pFora">0</span> fora do tempo</small></div>
+      </div>
+      <div class="acoes nao-imprimir">
+        <button class="btn perigo" id="btnEncerrar" disabled>Encerrar sessão agora</button>
+        <small class="sub" style="margin:0" id="fimCfg">A sessão termina sozinha após 60 portais e é salva com data e hora.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= TREINO COM IA ================= -->
+  <section id="aba-treino" hidden>
+    <h2>Treino com IA</h2>
+    <p class="sub">Supervisão da postura pela câmera do computador: o modelo localiza os pontos da coluna e classifica se a postura está correta.</p>
+    <div class="postura">
+      <div class="painel">
+        <div class="faixa-cab">
+          <h3>Câmera</h3>
+          <small id="poFps">-- fps</small>
+        </div>
+        <div class="video-wrap">
+          <video id="poVideo" autoplay playsinline muted></video>
+          <canvas id="poOverlay"></canvas>
+          <div class="po-status"><i class="po-dot" id="poDot"></i><span id="poStatus">aguardando</span></div>
+        </div>
+        <div class="acoes">
+          <button class="btn" id="poStart">Iniciar treino</button>
+          <button class="btn sec" id="poStop" disabled>Parar</button>
+        </div>
+        <p class="poMsg" id="poMsg" role="status"></p>
+      </div>
+
+      <div class="painel">
+        <h3>Configuração</h3>
+        <div class="form">
+          <label>Intervalo de análise<span>mais responsivo = mais processamento</span>
+            <select id="poIntervalo">
+              <option value="200">200 ms</option>
+              <option value="350" selected>350 ms (equilibrado)</option>
+              <option value="600">600 ms (mais leve)</option>
+            </select>
+          </label>
+          <label>Confiança mínima da detecção
+            <select id="poConf">
+              <option value="0.25">0,25</option>
+              <option value="0.4" selected>0,40</option>
+              <option value="0.6">0,60</option>
+            </select>
+          </label>
+          <label class="po-check"><input type="checkbox" id="poSupervisionado"> Treino supervisionado
+            <span>envia “corrija a postura” para a ESP32 quando a postura estiver incorreta</span>
+          </label>
+          <label>IP da ESP32<span>aparece no Monitor Serial ao ligar</span>
+            <input type="text" id="poIp" placeholder="ex.: 192.168.0.42" autocomplete="off" inputmode="decimal">
+          </label>
+        </div>
+        <p class="poMsg" id="poEspMsg" role="status"></p>
+
+        <h3 style="margin-top:20px">Leitura ao vivo</h3>
+        <div class="parciais">
+          <div><b id="poR_conf">—</b><small>confiança da pose</small></div>
+          <div><b id="poR_prob">—</b><small>probabilidade "correta"</small></div>
+          <div><b id="poR_ang1">—</b><small>cervical–torácica–lombar</small></div>
+          <div><b id="poR_ang2">—</b><small>torácica–lombar–sacral</small></div>
+          <div><b id="poR_desvio">—</b><small>desvio da vertical</small></div>
+        </div>
+        <p class="nota">O modelo (<code>modelo_postura/best.onnx</code>, 12 MB) roda no próprio navegador. Para usar, abra o painel num servidor local no computador (ex.: <code>python3 -m http.server</code> nesta pasta e acesse <code>http://localhost:8000/dashboard.html</code>). O ESP32 não armazena o modelo e a câmera só funciona em localhost ou HTTPS, então esta aba não funciona no endereço do ESP32.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= SESSÃO ================= -->
+  <section id="aba-sessao" hidden>
+    <h2>Análise da sessão</h2>
+    <p class="sub">Timing, coordenação e fadiga de um treino específico.</p>
+    <div class="seletor"><label for="selSessao">Sessão</label><select id="selSessao"></select></div>
+    <div id="sessaoConteudo"></div>
+  </section>
+
+  <!-- ================= PROGRESSÃO ================= -->
+  <section id="aba-progressao" hidden>
+    <h2>Progressão longitudinal</h2>
+    <p class="sub">Como coordenação, precisão e velocidade evoluem entre as sessões.</p>
+    <div class="seletor">
+      <label for="selPeriodo">Período</label>
+      <select id="selPeriodo">
+        <option value="7">Últimos 7 dias</option>
+        <option value="30" selected>Últimos 30 dias</option>
+        <option value="90">Últimos 90 dias</option>
+        <option value="0">Todo o histórico</option>
+      </select>
+    </div>
+    <div id="progConteudo"></div>
+  </section>
+
+  <!-- ================= ADESÃO ================= -->
+  <section id="aba-adesao" hidden>
+    <h2>Adesão ao tratamento</h2>
+    <p class="sub">Frequência, minutos praticados e assiduidade em relação às metas definidas em Ajustes.</p>
+    <div id="adesaoConteudo"></div>
+  </section>
+
+  <!-- ================= RELATÓRIO ================= -->
+  <section id="aba-relatorio" hidden>
+    <div class="nao-imprimir">
+      <h2>Relatório para prontuário</h2>
+      <p class="sub">Escolha o período, revise as observações clínicas e exporte em PDF (na janela de impressão, escolha “Salvar como PDF”).</p>
+      <div class="seletor">
+        <label for="relDe">De</label><input type="date" id="relDe">
+        <label for="relAte">até</label><input type="date" id="relAte">
+        <button class="btn" id="btnPdf">Exportar PDF</button>
+        <button class="btn sec" id="btnCsv">Exportar CSV</button>
+      </div>
+    </div>
+    <div id="relConteudo"></div>
+  </section>
+
+  <!-- ================= AJUSTES ================= -->
+  <section id="aba-ajustes" hidden>
+    <h2>Ajustes e metas</h2>
+    <p class="sub">Esses dados ficam gravados no ESP32 e aparecem no relatório.</p>
+    <form class="form" id="formCfg">
+      <label>Paciente<input name="paciente" autocomplete="off"></label>
+      <label>Prontuário / registro<input name="prontuario" autocomplete="off"></label>
+      <label>Fisioterapeuta responsável<input name="terapeuta" autocomplete="off"></label>
+      <label>Músculo / grupo treinado<input name="musculo" autocomplete="off" placeholder="ex.: quadríceps D"></label>
+      <label>Sessões por semana<span>meta de frequência</span><input name="metaSemana" type="number" min="1" max="14" step="1"></label>
+      <label>Minutos por semana<span>meta de tempo praticado</span><input name="metaMin" type="number" min="1" max="600" step="1"></label>
+      <label>Acerto mínimo (%)<span>pulos dentro da janela BOM</span><input name="metaAcerto" type="number" min="1" max="100" step="1"></label>
+      <label>Jitter máximo (ms)<span>variabilidade aceitável</span><input name="metaJitter" type="number" min="5" max="1000" step="1"></label>
+      <label>BPM alvo<span>velocidade a ser sustentada (fases: 84 · 96 · 108 · 120)</span><input name="metaBpm" type="number" min="10" max="240" step="1"></label>
+      <label>Portais por sessão<span>1 portal = 1 contração-alvo · 0 = sem fim automático</span><input name="portais" type="number" min="0" max="500" step="1"></label>
+    </form>
+    <div class="acoes"><button class="btn" id="btnSalvarCfg">Salvar ajustes</button><span id="cfgMsg" class="sub" style="margin:0"></span></div>
+
+    <details>
+      <summary>Como cada indicador é calculado</summary>
+      <ul>
+        <li><b>Alvo (portal):</b> em cada ciclo, Faísca e Bloco saltam, o Bip avisa (LED azul) e a 4ª nota é o pulo do paciente. O instante ideal é essa 4ª nota. 1 tempo = 60000 ÷ BPM.</li>
+        <li><b>Perfeito / Bom:</b> contração com |Δt| ≤ 15% de 1 tempo (Perfeito) ou ≤ 40% (Bom; “antes” se Δt &lt; 0, “depois” se Δt &gt; 0). São os acertos.</li>
+        <li><b>Cedo / Tarde:</b> contração na vez do Bip, mas fora da janela Bom (antes ou depois). O portal é perdido. <b>Sem contração (OPS):</b> nenhuma contração até 1 tempo depois do pulo. <b>Fora do tempo:</b> contração antes do aviso do Bip ou depois da vez já resolvida; não é alvo.</li>
+        <li><b>Δt (desvio):</b> instante do início da contração (envelope do EMG cruzando o limiar, amostrado a 1 kHz) − instante ideal do pulo, em ms. Média negativa = tendência a antecipar; positiva = a atrasar.</li>
+        <li><b>Assincronia |Δt|:</b> média do valor absoluto do desvio dos acertos. <b>Latência ao estímulo:</b> tempo entre o aviso do Bip e a contração (o aviso vem 1 tempo antes do pulo nas fases 1 e 2 e 1,5 tempo nas fases 3 e 4).</li>
+        <li><b>Jitter:</b> desvio-padrão do Δt dos acertos. Quanto menor, mais estável o controle motor.</li>
+        <li><b>Decaimento:</b> acerto no primeiro terço dos alvos − acerto no último terço (pontos percentuais). Positivo indica queda por fadiga.</li>
+        <li><b>Sustentação rítmica:</b> tempo até o acerto dos últimos 5 alvos cair abaixo de 60%. Se nunca cair, é a duração inteira da sessão.</li>
+        <li><b>BPM suportado:</b> maior BPM com pelo menos 5 alvos e ≥ 70% de acerto na sessão. Fases: 1 Aquecimento = 84, 2 Progressão = 96, 3 Contratempo = 108, 4 Final = 120 BPM.</li>
+        <li><b>Índice Composto de Coordenação (ICC, 0–100):</b> 40% acerto + 25% estabilidade (1 − jitter normalizado/0,5) + 20% ausência de viés (1 − |Δt médio normalizado|/0,5) + 15% controle inibitório (1 − fora do tempo/alvos). A normalização divide o Δt por meio tempo, o que permite comparar sessões em BPMs diferentes.</li>
+        <li><b>Sessões da versão anterior</b> (Do-Re-Mi) continuam no histórico; nelas não existem Cedo/Tarde e a janela era ±50% do tempo.</li>
+        <li><b>Assiduidade:</b> percentual de semanas (desde a primeira sessão, até 8) em que a meta de sessões por semana foi cumprida.</li>
+      </ul>
+    </details>
+  </section>
+</main>
+
+<script>
+"use strict";
+/* =================== Utilidades =================== */
+const $ = s => document.querySelector(s);
+const media = a => a.length ? a.reduce((x, y) => x + y, 0) / a.length : null;
+const dp = a => { if (a.length < 2) return null; const m = media(a); return Math.sqrt(a.reduce((s, x) => s + (x - m) ** 2, 0) / (a.length - 1)); };
+const nulo = v => v === null || v === undefined || Number.isNaN(v);
+const fmt = (v, casas = 0, suf = "") => nulo(v) ? "—" : v.toLocaleString("pt-BR", { minimumFractionDigits: casas, maximumFractionDigits: casas }) + suf;
+const fmtMs = v => nulo(v) ? "—" : (v > 0 ? "+" : "") + fmt(v, 0) + " ms";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dataHora = ep => ep ? new Date(ep * 1000).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", year: "2-digit", hour: "2-digit", minute: "2-digit" }) : "sem data";
+const dataCurta = ep => new Date(ep * 1000).toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" });
+const mmss = s => { s = Math.max(0, Math.round(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+const cor = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const COR_R = { P: "--perfect", E: "--early", L: "--late", C: "--cedo", T: "--tarde", M: "--miss", X: "--fora" };
+const NOME_R = { P: "Perfeito", E: "Bom (antes)", L: "Bom (depois)", C: "Cedo", T: "Tarde", M: "Sem contração", X: "Fora do tempo" };
+const GRITO_R = { P: "Perfeito!", E: "Bom!", L: "Bom!", C: "Cedo!", T: "Tarde!", M: "Ops!", X: "Fora do tempo" };
+const COR_VEREDITO = { P: "#FFB04D", E: "#8EC0FF", L: "#C2A8FF", C: "#FF8FB5", T: "#F08ACB", M: "#FF8B78", X: "#CFC8EE" };
+const HIT = r => r === "P" || r === "E" || r === "L";          // acertos (janela BOM)
+const FASES = ["Aquecimento", "Progressão", "Contratempo", "Final"], BPM_FASE = [84, 96, 108, 120];
+const AVISO = [1, 1, 1.5, 1.5];                                 // tempos entre o aviso do Bip e o pulo, por fase
+const JANELA_BOM = .40, JANELA_PERF = .15;                      // fração de 1 tempo (igual ao ESP32)
+const tendencia = dtm => nulo(dtm) ? "" : Math.abs(dtm) < 20 ? "sincronizado" : dtm < 0 ? "tende a antecipar" : "tende a atrasar";
+
+/* =================== Estado =================== */
+const CFG_PADRAO = { paciente: "", prontuario: "", terapeuta: "", musculo: "", metaSemana: 3, metaMin: 10, metaAcerto: 80, metaJitter: 120, metaBpm: 96, portais: 60 };
+const S = { demo: false, conectado: false, cfg: { ...CFG_PADRAO }, resumos: [], seq: 0, sid: null, vivo: [], ultimoLive: null, estavaJogando: false, cacheEventos: {}, aba: "aovivo" };
+
+/* =================== Cálculo do resumo (igual ao ESP32) =================== */
+function resumir(evs, durMs, extra = {}) {
+  const alvos = evs.filter(e => e.r !== "X");
+  const hits = alvos.filter(e => HIT(e.r));
+  const fora = evs.filter(e => e.r === "X");
+  const n = alvos.length;
+  const cnt = r => evs.filter(e => e.r === r).length;
+  const P = cnt("P"), E = cnt("E"), L = cnt("L"), M = cnt("M"), C = cnt("C"), T = cnt("T"), X = fora.length;
+  const Xa = fora.filter(e => e.dt < 0).length;
+  const dts = hits.map(e => e.dt), dn = hits.map(e => e.dt / (e.p / 2));
+  let accIni = null, accFim = null, dec = null, jitIni = null, jitFim = null;
+  if (n >= 6) {
+    const k = Math.floor(n / 3), a = alvos.slice(0, k), b = alvos.slice(n - k);
+    const ha = a.filter(e => HIT(e.r)), hb = b.filter(e => HIT(e.r));
+    accIni = ha.length / k * 100; accFim = hb.length / k * 100; dec = accIni - accFim;
+    jitIni = dp(ha.map(e => e.dt)); jitFim = dp(hb.map(e => e.dt));
+  }
+  let sust = durMs / 1000, sustQ = 0;
+  for (let j = 4; j < n; j++) {
+    let h = 0; for (let q = j - 4; q <= j; q++) if (HIT(alvos[q].r)) h++;
+    if (h < 3) { sust = alvos[j].t / 1000; sustQ = 1; break; }
+  }
+  const porP = {};
+  alvos.forEach(e => { const o = porP[e.p] || (porP[e.p] = { a: 0, h: 0 }); o.a++; if (HIT(e.r)) o.h++; });
+  let bpmMax = 0, bpmSup = 0;
+  for (const p in porP) { const bpm = Math.round(60000 / p), o = porP[p]; if (o.a) bpmMax = Math.max(bpmMax, bpm); if (o.a >= 5 && o.h >= .7 * o.a) bpmSup = Math.max(bpmSup, bpm); }
+  let c = 0, combo = 0; evs.forEach(e => { if (!HIT(e.r)) c = 0; else { c++; combo = Math.max(combo, c); } });
+  const sdN = dp(dn), mN = dn.length ? Math.abs(media(dn)) : null;
+  const tJ = nulo(sdN) ? 0 : 1 - Math.min(1, sdN / .5), tB = nulo(mN) ? 0 : 1 - Math.min(1, mN / .5), tF = n ? 1 - Math.min(1, X / n) : 0;
+  const acerto = n ? hits.length / n * 100 : 0;
+  // latência: aviso do Bip -> contração (sessões antigas, sem fase: LED Mi -> contração = meio período)
+  const lat = media(hits.map(e => e.dt + (e.f ? AVISO[e.f - 1] * e.p : e.p / 2)));
+  return { ...extra, dur: durMs / 1000, alvos: n, P, E, L, M, C, T, X, Xa, Xd: X - Xa, acerto, perf: n ? P / n * 100 : 0,
+    dtm: media(dts), adt: media(dts.map(Math.abs)), lat, jit: dp(dts), jitN: nulo(sdN) ? null : sdN * 100,
+    accIni, accFim, dec, jitIni, jitFim, sust, sustQ, bpmMax, bpmSup, combo,
+    icc: 100 * (.4 * acerto / 100 + .25 * tJ + .2 * tB + .15 * tF), nev: evs.length };
+}
+
+/* =================== Gráficos SVG (sem bibliotecas externas) =================== */
+function ticksBonitos(min, max, n = 5) {
+  if (min === max) { min -= 1; max += 1; }
+  const passoBruto = (max - min) / n, pot = 10 ** Math.floor(Math.log10(passoBruto));
+  const passo = [1, 2, 2.5, 5, 10].map(m => m * pot).find(p => p >= passoBruto) || pot * 10;
+  const ini = Math.floor(min / passo) * passo, fim = Math.ceil(max / passo) * passo, t = [];
+  for (let v = ini; v <= fim + passo / 2; v += passo) t.push(+v.toFixed(10));
+  return t;
+}
+/* cfg: {series:[{nome,cor,pontos:[[x,y,dica]],tipo:'linha'|'pontos'|'barras'|'degrau',forma,tracejado}], xTipo:'data'|'num'|'cat', rotulosX, yMin,yMax, faixas:[{y0,y1,cor}], refs:[{y,cor,rotulo}], vrefs:[{x,rotulo}], fmtY, fmtX, altura, rotuloY, tendencia:true} */
+function grafico(el, cfg) {
+  const W = cfg.largura || Math.max(300, Math.round(el.clientWidth || 640)), H = cfg.altura || 240, m = { l: 52, r: 16, t: 14, b: 32 };
+  const iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const todos = cfg.series.flatMap(s => s.pontos);
+  if (!todos.length) { el.innerHTML = `<div class="vazio">${cfg.vazio || "Sem dados suficientes para este gráfico."}</div>`; return; }
+  const xs = todos.map(p => p[0]), ys = todos.map(p => p[1]).filter(v => !nulo(v));
+  (cfg.refs || []).forEach(r => ys.push(r.y)); (cfg.faixas || []).forEach(f => { ys.push(f.y0, f.y1); });
+  let yMin = cfg.yMin ?? Math.min(...ys), yMax = cfg.yMax ?? Math.max(...ys);
+  if (cfg.series.some(s => s.tipo === "barras") && cfg.yMin === undefined) yMin = Math.min(0, yMin);
+  const yt = ticksBonitos(yMin, yMax, 5);
+  if (cfg.yMin === undefined) yMin = yt[0]; if (cfg.yMax === undefined) yMax = yt[yt.length - 1];
+  let xMin, xMax;
+  if (cfg.xTipo === "cat") { xMin = -.5; xMax = (cfg.rotulosX.length - 1) + .5; }
+  else { xMin = cfg.xMin ?? Math.min(...xs); xMax = cfg.xMax ?? Math.max(...xs); if (xMin === xMax) { xMin -= 1; xMax += 1; } const f = (xMax - xMin) * .03; if (cfg.xMin === undefined) xMin -= f; if (cfg.xMax === undefined) xMax += f; }
+  const X = x => m.l + (x - xMin) / (xMax - xMin) * iw;
+  const Y = y => m.t + ih - (Math.min(Math.max(y, yMin), yMax) - yMin) / (yMax - yMin) * ih;
+  const fY = cfg.fmtY || (v => fmt(v, Math.abs(yMax - yMin) < 5 ? 1 : 0));
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.titulo || "gráfico")}">`;
+  (cfg.faixas || []).forEach(f => g += `<rect x="${m.l}" y="${Y(Math.max(f.y0, f.y1))}" width="${iw}" height="${Math.abs(Y(f.y0) - Y(f.y1))}" fill="${f.cor}" opacity="${f.op ?? .14}"/>`);
+  yt.filter(v => v >= yMin - 1e-9 && v <= yMax + 1e-9).forEach(v => { g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="${cor("--linha")}" stroke-width="1"/><text x="${m.l - 8}" y="${Y(v) + 4}" text-anchor="end">${fY(v)}</text>`; });
+  // eixo x
+  let xt = [];
+  if (cfg.xTipo === "cat") xt = cfg.rotulosX.map((r, i) => [i, r]);
+  else if (cfg.xTipo === "data") { const n = Math.min(6, new Set(xs.map(x => dataCurta(x))).size); for (let i = 0; i < n; i++) { const v = xMin + (xMax - xMin) * (i + .5) / n; xt.push([v, dataCurta(v)]); } }
+  else ticksBonitos(xMin, xMax, 6).filter(v => v >= xMin && v <= xMax).forEach(v => xt.push([v, (cfg.fmtX || (x => fmt(x)))(v)]));
+  const passoRot = Math.ceil(xt.length / 9);
+  xt.forEach(([v, r], i) => { if (i % passoRot === 0) g += `<text x="${X(v)}" y="${H - 10}" text-anchor="middle">${esc(r)}</text>`; });
+  g += `<line x1="${m.l}" x2="${W - m.r}" y1="${m.t + ih}" y2="${m.t + ih}" stroke="${cor("--texto-2")}" stroke-width="1"/>`;
+  (cfg.refs || []).forEach(r => g += `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(r.y)}" y2="${Y(r.y)}" stroke="${r.cor || cor("--texto-2")}" stroke-dasharray="5 4" stroke-width="1.5"/><text x="${W - m.r}" y="${Y(r.y) - 5}" text-anchor="end" style="fill:${r.cor || cor("--texto-2")}">${esc(r.rotulo || "")}</text>`);
+  (cfg.vrefs || []).forEach(r => g += `<line x1="${X(r.x)}" x2="${X(r.x)}" y1="${m.t}" y2="${m.t + ih}" stroke="${r.cor || cor("--alerta")}" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${X(r.x) + 5}" y="${m.t + 12}" style="fill:${r.cor || cor("--alerta")}">${esc(r.rotulo || "")}</text>`);
+  const nBarras = cfg.series.filter(s => s.tipo === "barras").length;
+  let iBarra = 0;
+  cfg.series.forEach(s => {
+    const pts = s.pontos.filter(p => !nulo(p[1]));
+    const c = s.cor;
+    if (s.tipo === "barras") {
+      let larg;
+      if (cfg.xTipo === "cat") larg = iw / cfg.rotulosX.length * .7 / nBarras;
+      else { const ord = [...new Set(pts.map(p => p[0]))].sort((a, b) => a - b); let d = Infinity; for (let i = 1; i < ord.length; i++) d = Math.min(d, X(ord[i]) - X(ord[i - 1])); larg = Math.min(26, (isFinite(d) ? d : 40) * .7) / nBarras; }
+      const off = (iBarra - (nBarras - 1) / 2) * larg; iBarra++;
+      pts.forEach(p => { const y0 = Y(Math.max(0, yMin)), y1 = Y(p[1]); g += `<rect x="${X(p[0]) + off - larg / 2}" y="${Math.min(y0, y1)}" width="${Math.max(1, larg - 1)}" height="${Math.max(1, Math.abs(y0 - y1))}" rx="2" fill="${c}"><title>${esc(p[2] || fY(p[1]))}</title></rect>`; });
+      return;
+    }
+    if (s.tipo === "linha" || s.tipo === "degrau") {
+      let d = ""; pts.forEach((p, i) => { if (i === 0) d += `M${X(p[0])},${Y(p[1])}`; else if (s.tipo === "degrau") d += `H${X(p[0])}V${Y(p[1])}`; else d += `L${X(p[0])},${Y(p[1])}`; });
+      g += `<path d="${d}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" ${s.tracejado ? 'stroke-dasharray="6 4"' : ""}/>`;
+    }
+    if (s.tipo !== "barras" && s.semPontos !== true) pts.forEach(p => {
+      const cp = p[3] || c;
+      if (s.forma === "x") g += `<path d="M${X(p[0]) - 4},${Y(p[1]) - 4}l8,8m0,-8l-8,8" stroke="${cp}" stroke-width="2"><title>${esc(p[2] || "")}</title></path>`;
+      else g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="${s.raio || (s.tipo === "pontos" ? 4 : 3.2)}" fill="${cp}" ${s.tipo === "pontos" ? 'fill-opacity=".8"' : ""}><title>${esc(p[2] || fY(p[1]))}</title></circle>`;
+    });
+    if (cfg.tendencia && s.tipo === "linha" && pts.length >= 3) {
+      const mx = media(pts.map(p => p[0])), my = media(pts.map(p => p[1]));
+      const b = pts.reduce((a, p) => a + (p[0] - mx) * (p[1] - my), 0) / pts.reduce((a, p) => a + (p[0] - mx) ** 2, 0);
+      const x0 = pts[0][0], x1 = pts[pts.length - 1][0];
+      g += `<line x1="${X(x0)}" y1="${Y(my + b * (x0 - mx))}" x2="${X(x1)}" y2="${Y(my + b * (x1 - mx))}" stroke="${c}" stroke-opacity=".45" stroke-dasharray="2 5" stroke-width="2"/>`;
+    }
+  });
+  if (cfg.rotuloY) g += `<text x="12" y="${m.t + ih / 2}" transform="rotate(-90 12 ${m.t + ih / 2})" text-anchor="middle">${esc(cfg.rotuloY)}</text>`;
+  g += "</svg>";
+  const leg = cfg.series.filter(s => s.nome).map(s => `<span style="--c:${s.cor}">${esc(s.nome)}</span>`).join("");
+  el.innerHTML = g + (leg && cfg.series.length > 1 ? `<div class="legenda" style="margin-top:6px">${leg}</div>` : "");
+}
+
+/* =================== Comunicação com o ESP32 =================== */
+async function api(caminho, opcoes) {
+  const r = await fetch(caminho, { cache: "no-store", ...opcoes });
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r;
+}
+async function carregarResumos() {
+  if (S.demo) return;
+  const txt = await (await api("/api/resumos")).text();
+  S.resumos = txt.split("\n").map(l => l.trim()).filter(Boolean).map(l => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean).sort((a, b) => a.id - b.id);
+  renderizarHistorico();
+}
+async function carregarConfig() {
+  try { const c = await (await api("/api/config")).json(); S.cfg = { ...CFG_PADRAO, ...c }; } catch { }
+  aplicarCfgNaTela();
+}
+async function eventosDaSessao(id) {
+  if (S.cacheEventos[id]) return S.cacheEventos[id];
+  const txt = await (await api("/api/sessao?id=" + id)).text();
+  const evs = txt.trim().split("\n").slice(1).map(l => { const [t, r, dt, p, f] = l.split(","); return { t: +t, r, dt: +dt, p: +p, f: f ? +f : 0 }; }).filter(e => e.r);
+  S.cacheEventos[id] = evs;
+  return evs;
+}
+
+function definirConexao(tipo, texto) {
+  const c = $("#conexao"); c.className = "conexao " + tipo; c.querySelector("span").textContent = texto;
+}
+
+async function cicloAoVivo() {
+  try {
+    const d = S.demo ? demoLive() : await (await api("/api/live?s=" + S.seq)).json();
+    if (!S.demo) definirConexao("on", "Jogo conectado");
+    aplicarLive(d);
+    setTimeout(cicloAoVivo, 150);
+  } catch (e) {
+    definirConexao("off", "Sem conexão com o jogo");
+    setTimeout(cicloAoVivo, 1500);
+  }
+}
+
+function aplicarLive(d) {
+  if (d.sid !== S.sid) { S.sid = d.sid; S.vivo = []; }
+  if (d.seq < S.seq) S.seq = 0; // ESP32 reiniciou
+  for (const e of d.ev) if (e.s > S.seq) { S.vivo.push(e); S.seq = e.s; mostrarVeredito(e); }
+  S.seq = Math.max(S.seq, d.seq);
+  if (S.estavaJogando && !d.on) aguardarGravacao(d.ult);
+  S.estavaJogando = !!d.on;
+  S.ultimoLive = d;
+  desenharAoVivo(d);
+}
+
+async function aguardarGravacao(ultAnterior) {
+  if (S.demo) return;
+  for (let i = 0; i < 20; i++) {
+    await new Promise(r => setTimeout(r, 700));
+    const d = S.ultimoLive;
+    if (d && !d.salv && d.ult !== ultAnterior) break;
+  }
+  try { await carregarResumos(); } catch { }
+}
+
+/* =================== Tempo real =================== */
+function mostrarVeredito(e) {
+  const v = $("#veredito"), t = $("#vereditoTxt");
+  t.textContent = GRITO_R[e.r] || e.r;
+  t.style.color = COR_VEREDITO[e.r] || "#fff";
+  const det = { P: "no tempo do pulo", E: "um pouco antes do pulo", L: "um pouco depois do pulo", C: "antes da janela · portal perdido", T: "depois da janela · portal perdido" };
+  $("#vereditoDt").textContent = e.r === "M" ? "sem contração na vez do Bip"
+    : e.r === "X" ? (e.dt < 0 ? "contraiu antes do aviso do Bip" : "contraiu depois da vez") + " · " + fmtMs(e.dt)
+    : `${det[e.r] || ""} · Δt ${fmtMs(e.dt)}`;
+  v.classList.remove("pop"); void v.offsetWidth; v.classList.add("pop");
+}
+
+function desenharAoVivo(d) {
+  const ativa = !!d.c;
+  $("#contracao").classList.toggle("ativa", ativa);
+  $("#contracao").classList.toggle("calibrando", !!d.cal);
+  $("#contracaoTxt").textContent = d.cal ? "Calibrando" : ativa ? "Ativa" : "Repouso";
+  $("#contracaoTitulo").textContent = d.cal ? "Calibrando o sensor" : ativa ? "Contração detectada" : "Músculo em repouso";
+  $("#estadoJogo").textContent = d.on ? `Sessão em andamento · fase ${d.niv}`
+    : d.cal ? "Mantenha o músculo relaxado por alguns segundos"
+    : d.salv ? "Salvando sessão…" : "Aguardando início (contraia para começar)";
+  $("#lampFaisca").classList.toggle("acesa", d.on && d.vez === 0);
+  $("#lampBloco").classList.toggle("acesa", d.on && d.vez === 1);
+  $("#lampBip").classList.toggle("acesa", d.on && d.vez === 2);
+  $("#nCombo").textContent = d.cb;
+  $("#nBpm").textContent = d.bpm;
+  $("#nNivel").textContent = `fase ${d.niv} · ${FASES[d.niv - 1] || ""}`;
+  $("#nScore").textContent = d.sc;
+  $("#nTempo").textContent = mmss(d.ms / 1000);
+  $("#nPortais").textContent = d.pps > 0 ? `portal ${Math.min(d.prt + (d.on ? 1 : 0), d.pps)} de ${d.pps}` : `${d.prt} portais`;
+  $("#fimCfg").textContent = d.pps > 0 ? `A sessão termina sozinha após ${d.pps} portais e é salva com data e hora. No jogo, segurar NIVEL também encerra.`
+    : "Sem fim automático (0 portais em Ajustes): encerre por aqui ou segurando NIVEL no jogo.";
+  $("#btnEncerrar").disabled = !d.on;
+  const r = resumir(S.vivo, d.ms);
+  $("#pAcerto").textContent = r.alvos ? fmt(r.acerto, 0, "%") : "—";
+  $("#pDt").textContent = fmtMs(r.dtm);
+  $("#pJitter").textContent = nulo(r.jit) ? "—" : fmt(r.jit, 0, " ms");
+  $("#pMiss").textContent = r.M; $("#pCT").textContent = r.C + r.T; $("#pFora").textContent = r.X;
+  desenharFaixa();
+}
+
+function desenharFaixa() {
+  const el = $("#gFaixa"), W = Math.max(300, Math.round(el.clientWidth || 640)), H = 170, m = { l: 20, r: 20, t: 18, b: 30 }, iw = W - m.l - m.r;
+  // eixo = Δt ÷ meio tempo. Janela BOM = ±2·0,40 = ±0,8; Perfeito = ±2·0,15 = ±0,3
+  const jb = 2 * (S.ultimoLive?.jan ?? JANELA_BOM), jp = 2 * (S.ultimoLive?.jp ?? JANELA_PERF), A = 1.7;
+  const X = v => m.l + (Math.max(-A, Math.min(A, v)) + A) / (2 * A) * iw;
+  let g = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Posição das últimas contrações em relação ao pulo">`;
+  g += `<rect x="${X(-A)}" y="${m.t}" width="${X(-jb) - X(-A)}" height="${H - m.t - m.b}" fill="${cor("--cedo")}" opacity=".08"/>`;
+  g += `<rect x="${X(jb)}" y="${m.t}" width="${X(A) - X(jb)}" height="${H - m.t - m.b}" fill="${cor("--tarde")}" opacity=".08"/>`;
+  g += `<rect x="${X(-jb)}" y="${m.t}" width="${X(jb) - X(-jb)}" height="${H - m.t - m.b}" fill="${cor("--menta")}" opacity=".3"/>`;
+  g += `<rect x="${X(-jp)}" y="${m.t}" width="${X(jp) - X(-jp)}" height="${H - m.t - m.b}" fill="${cor("--perfect")}" opacity=".15"/>`;
+  g += `<line x1="${X(0)}" x2="${X(0)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="${cor("--perfect")}" stroke-width="2"/>`;
+  (W < 520 ? [[-1.25, "Cedo"], [-.55, "Bom"], [0, "pulo"], [.55, "Bom"], [1.25, "Tarde"]] : [[-1.25, "Cedo (portal perdido)"], [-.55, "Bom (antes)"], [0, "pulo"], [.55, "Bom (depois)"], [1.25, "Tarde (portal perdido)"]]).forEach(([v, t]) => g += `<text x="${X(v)}" y="${H - 10}" text-anchor="middle">${t}</text>`);
+  const ult = S.vivo.filter(e => e.r !== "M").slice(-24);
+  ult.forEach((e, i) => {
+    const idade = ult.length - 1 - i, y = m.t + 8 + idade * ((H - m.t - m.b - 16) / 23);
+    const x = X(e.dt / (e.p / 2));
+    g += `<circle cx="${x}" cy="${y}" r="${idade === 0 ? 8 : 5}" fill="${cor(COR_R[e.r])}" opacity="${1 - idade * .035}"><title>${NOME_R[e.r]} ${fmtMs(e.dt)}</title></circle>`;
+  });
+  g += "</svg>";
+  $("#gFaixa").innerHTML = ult.length ? g : g.replace("</svg>", `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" style="font-size:14px">${W < 520 ? "As contrações aparecerão aqui." : "As contrações aparecerão aqui, a mais recente no topo."}</text></svg>`);
+}
+
+/* =================== Aba Sessão =================== */
+function preencherSeletorSessao() {
+  const sel = $("#selSessao"), atual = sel.value;
+  const lista = [...S.resumos].reverse();
+  sel.innerHTML = lista.length ? lista.map(r => `<option value="${r.id}">${dataHora(r.ep)} · ${fmt(r.dur / 60, 1)} min · ${r.alvos} portais · energia ${r.sc}</option>`).join("") : `<option value="">Nenhuma sessão salva</option>`;
+  if (atual && lista.some(r => String(r.id) === atual)) sel.value = atual;
+}
+
+function indicador(rotulo, valor, detalhe = "", classe = "") {
+  return `<div class="ind"><small>${rotulo}</small><b>${valor}</b>${detalhe ? `<em class="${classe}">${detalhe}</em>` : ""}</div>`;
+}
+
+async function renderizarSessao() {
+  const id = +$("#selSessao").value, alvo = $("#sessaoConteudo");
+  const r = S.resumos.find(x => x.id === id);
+  if (!r) { alvo.innerHTML = `<div class="vazio">Nenhuma sessão salva ainda. Contraia o músculo para iniciar o jogo; ao completar os portais a sessão aparece aqui.</div>`; return; }
+  const c = S.cfg;
+  alvo.innerHTML =
+    `<div class="indicadores">
+      ${indicador("Taxa de acerto", fmt(r.acerto, 0, "%"), `meta ${c.metaAcerto}%`, r.acerto >= c.metaAcerto ? "bom" : "ruim")}
+      ${indicador("Perfeito", fmt(r.perf, 0, "%"), `${r.P} de ${r.alvos} portais`)}
+      ${indicador("Desvio médio (Δt)", fmtMs(r.dtm), tendencia(r.dtm))}
+      ${indicador("Assincronia |Δt|", nulo(r.adt) ? "—" : fmt(r.adt, 0, " ms"), "distância média do alvo")}
+      ${indicador("Latência ao estímulo", nulo(r.lat) ? "—" : fmt(r.lat, 0, " ms"), r.jogo === 2 ? "aviso do Bip → contração" : "LED Mi → contração")}
+      ${indicador("Jitter", nulo(r.jit) ? "—" : fmt(r.jit, 0, " ms"), `meta ≤ ${c.metaJitter} ms`, nulo(r.jit) ? "" : r.jit <= c.metaJitter ? "bom" : "ruim")}
+      ${indicador("Bom (antes · depois)", `${r.E} · ${r.L}`, "acertos fora da zona Perfeito")}
+      ${indicador("Cedo · Tarde · Sem contração", `${r.C ?? 0} · ${r.T ?? 0} · ${r.M}`, `${r.X} fora do tempo (${r.Xa} antes, ${r.Xd} depois)`)}
+      ${indicador("Decaimento", nulo(r.dec) ? "—" : fmt(r.dec, 0, " p.p."), nulo(r.dec) ? "poucos alvos" : `${fmt(r.accIni, 0, "%")} → ${fmt(r.accFim, 0, "%")}`, nulo(r.dec) ? "" : r.dec > 10 ? "ruim" : "bom")}
+      ${indicador("Sustentação rítmica", mmss(r.sust), r.sustQ ? "até a precisão cair" : "sessão inteira com precisão", r.sustQ ? "ruim" : "bom")}
+      ${indicador("BPM suportado", r.bpmSup || "—", `máximo jogado: ${r.bpmMax}`)}
+      ${indicador("Maior combo", r.combo, `energia ${r.sc}`)}
+      ${indicador("Índice de coordenação", fmt(r.icc, 0), "0 a 100")}
+    </div>
+    <div class="grade">
+      <div class="painel largo"><h3>Desvio de cada contração ao longo da sessão</h3><div class="grafico" id="gsDesvio"></div>
+        <p class="nota">Faixa laranja = zona Perfeito; faixa lilás = janela Bom. Pontos abaixo de zero são antecipações; acima, atrasos. Cedo e Tarde ficam fora da janela. × = sem contração.</p></div>
+      <div class="painel"><h3>Precisão ao longo do tempo</h3><div class="grafico" id="gsMovel"></div>
+        <p class="nota">Acerto dos últimos 5 alvos. A linha tracejada vertical marca o fim da sustentação rítmica.</p></div>
+      <div class="painel"><h3>Distribuição do timing</h3><div class="grafico" id="gsHist"></div>
+        <p class="nota">Quanto mais estreita e centrada em zero, melhor a coordenação.</p></div>
+    </div>`;
+  let evs;
+  try { evs = await eventosDaSessao(id); } catch { alvo.insertAdjacentHTML("beforeend", `<div class="vazio">Não foi possível ler os eventos desta sessão no ESP32.</div>`); return; }
+  const alvos = evs.filter(e => e.r !== "X");
+  const pFreq = {}; evs.forEach(e => pFreq[e.p] = (pFreq[e.p] || 0) + 1);
+  const pDom = +Object.entries(pFreq).sort((a, b) => b[1] - a[1])[0]?.[0] || 1000;
+  const janela = pDom * (r.jan ?? .5), perf = pDom * .15;      // sessões antigas: janela = meio período
+  const lim = Math.max(janela * 1.15, ...alvos.filter(e => e.r !== "M").map(e => Math.abs(e.dt) * 1.08));
+  const serieR = q => ({ nome: NOME_R[q], cor: cor(COR_R[q]), tipo: "pontos", pontos: evs.filter(e => e.r === q).map(e => [e.t / 1000, e.dt, `${NOME_R[q]} aos ${mmss(e.t / 1000)} · ${fmtMs(e.dt)}`]) });
+  grafico($("#gsDesvio"), {
+    series: [serieR("C"), serieR("E"), serieR("P"), serieR("L"), serieR("T"),
+      { nome: "Sem contração", cor: cor("--miss"), tipo: "pontos", forma: "x", pontos: evs.filter(e => e.r === "M").map(e => [e.t / 1000, -lim * .94, `Sem contração aos ${mmss(e.t / 1000)}`]) }].filter(x => x.pontos.length),
+    xTipo: "num", fmtX: v => mmss(v), yMin: -lim, yMax: lim, faixas: [{ y0: -janela, y1: janela, cor: cor("--menta"), op: .3 }, { y0: -perf, y1: perf, cor: cor("--perfect"), op: .15 }],
+    fmtY: v => fmt(v, 0), rotuloY: "Δt (ms)", altura: 260 });
+  const mov = [];
+  for (let j = 4; j < alvos.length; j++) { let h = 0; for (let q = j - 4; q <= j; q++) if (HIT(alvos[q].r)) h++; mov.push([alvos[j].t / 1000, h / 5 * 100, `${mmss(alvos[j].t / 1000)} · ${h}/5`]); }
+  grafico($("#gsMovel"), { series: [{ nome: "Acerto móvel", cor: cor("--serie"), tipo: "linha", pontos: mov }], xTipo: "num", fmtX: v => mmss(v), yMin: 0, yMax: 100, refs: [{ y: 60, rotulo: "limite 60%", cor: cor("--alerta") }], vrefs: r.sustQ ? [{ x: r.sust, rotulo: "queda" }] : [], fmtY: v => fmt(v, 0, "%"), vazio: "São necessários pelo menos 5 alvos." });
+  const hits = evs.filter(e => "PEL".includes(e.r)), passo = Math.max(10, Math.round(pDom * .05 / 5) * 5);
+  const bins = {}; hits.forEach(e => { const b = Math.round(e.dt / passo) * passo; bins[b] = (bins[b] || 0) + 1; });
+  const chaves = Object.keys(bins).map(Number).sort((a, b) => a - b);
+  grafico($("#gsHist"), { series: [{ cor: cor("--early"), tipo: "barras", pontos: chaves.map(k => [k, bins[k], `${fmtMs(k)}: ${bins[k]}`]) }], xTipo: "num", fmtX: v => fmt(v), vrefs: [{ x: 0, rotulo: "alvo", cor: cor("--perfect") }], fmtY: v => fmt(v, 0), rotuloY: "contrações" });
+}
+
+/* =================== Aba Progressão =================== */
+function sessoesNoPeriodo(dias) {
+  if (!+dias) return S.resumos;
+  const lim = Date.now() / 1000 - dias * 86400;
+  return S.resumos.filter(r => r.ep && r.ep >= lim);
+}
+function renderizarProgressao() {
+  const lista = sessoesNoPeriodo($("#selPeriodo").value).filter(r => r.ep), alvo = $("#progConteudo");
+  if (lista.length < 1) { alvo.innerHTML = `<div class="vazio">Sem sessões com data neste período.</div>`; return; }
+  const pri = lista.slice(0, Math.min(3, lista.length)), ult = lista.slice(-Math.min(3, lista.length));
+  const var_ = (k, menorMelhor) => { const a = media(pri.map(r => r[k]).filter(v => !nulo(v))), b = media(ult.map(r => r[k]).filter(v => !nulo(v))); if (nulo(a) || nulo(b) || lista.length < 2) return ["", ""]; const d = b - a; const bom = menorMelhor ? d < 0 : d > 0; return [(d > 0 ? "+" : "") + fmt(d, 0) + " desde o início", Math.abs(d) < 1e-9 ? "" : bom ? "bom" : "ruim"]; };
+  const u = lista[lista.length - 1];
+  const vIcc = var_("icc"), vJ = var_("jit", true), vA = var_("adt", true), vB = var_("bpmSup");
+  alvo.innerHTML = `<div class="indicadores">
+      ${indicador("Índice de coordenação (última)", fmt(u.icc, 0), ...vIcc)}
+      ${indicador("Jitter (última)", nulo(u.jit) ? "—" : fmt(u.jit, 0, " ms"), ...vJ)}
+      ${indicador("Assincronia |Δt| (última)", nulo(u.adt) ? "—" : fmt(u.adt, 0, " ms"), ...vA)}
+      ${indicador("Maior BPM suportado", Math.max(...lista.map(r => r.bpmSup)) || "—", ...vB)}
+      ${indicador("Sessões no período", lista.length, fmt(lista.reduce((s, r) => s + r.dur, 0) / 60, 0, " min praticados"))}
+    </div>
+    <div class="grade">
+      <div class="painel largo"><h3>Índice Composto de Coordenação</h3><div class="grafico" id="gpIcc"></div><p class="nota">Linha pontilhada = tendência no período.</p></div>
+      <div class="painel"><h3>Energia por sessão</h3><div class="grafico" id="gpScore"></div></div>
+      <div class="painel"><h3>Precisão temporal</h3><div class="grafico" id="gpTiming"></div><p class="nota">Jitter (variabilidade) e assincronia |Δt|: quanto menores, melhor.</p></div>
+      <div class="painel"><h3>Desvio médio (antecipa × atrasa)</h3><div class="grafico" id="gpBias"></div></div>
+      <div class="painel"><h3>Velocidade suportada</h3><div class="grafico" id="gpBpm"></div></div>
+      <div class="painel"><h3>Fadiga e resistência</h3><div class="grafico" id="gpFadiga"></div><p class="nota">Decaimento (p.p.) e sustentação rítmica (% da duração da sessão).</p></div>
+      <div class="painel"><h3>Taxa de acerto</h3><div class="grafico" id="gpAcerto"></div></div>
+    </div>
+    <div class="painel" style="margin-top:18px"><h3>Histórico de sessões</h3><div class="rolagem"><table>
+      <thead><tr><th>Data e hora</th><th>Duração</th><th>Energia</th><th>Acerto</th><th>Δt médio</th><th>Jitter</th><th>Decaim.</th><th>BPM sup.</th><th>ICC</th><th class="nao-imprimir"></th></tr></thead>
+      <tbody>${[...lista].reverse().map(r => `<tr><td><button class="lnk" data-ver="${r.id}">${dataHora(r.ep)}</button></td><td>${mmss(r.dur)}</td><td>${r.sc}</td><td>${fmt(r.acerto, 0, "%")}</td><td>${fmtMs(r.dtm)}</td><td>${nulo(r.jit) ? "—" : fmt(r.jit, 0, " ms")}</td><td>${nulo(r.dec) ? "—" : fmt(r.dec, 0, " p.p.")}</td><td>${r.bpmSup || "—"}</td><td>${fmt(r.icc, 0)}</td><td class="nao-imprimir"><button data-apagar="${r.id}" title="Apagar sessão" aria-label="Apagar sessão de ${dataHora(r.ep)}">Apagar</button></td></tr>`).join("")}</tbody></table></div></div>`;
+  const P = (k, rot) => lista.filter(r => !nulo(r[k])).map(r => [r.ep, r[k], `${dataHora(r.ep)} · ${rot(r[k])}`]);
+  grafico($("#gpIcc"), { series: [{ cor: cor("--perfect"), tipo: "linha", pontos: P("icc", v => fmt(v, 0)) }], xTipo: "data", yMin: 0, yMax: 100, tendencia: true, altura: 220 });
+  grafico($("#gpScore"), { series: [{ cor: cor("--ouro"), tipo: "barras", pontos: P("sc", v => "energia " + v) }], xTipo: "data" });
+  grafico($("#gpTiming"), { series: [{ nome: "Jitter", cor: cor("--fora"), tipo: "linha", pontos: P("jit", v => fmt(v, 0, " ms")) }, { nome: "Assincronia |Δt|", cor: cor("--early"), tipo: "linha", pontos: P("adt", v => fmt(v, 0, " ms")) }], xTipo: "data", yMin: 0, refs: [{ y: S.cfg.metaJitter, rotulo: "meta jitter", cor: cor("--ok") }], rotuloY: "ms" });
+  grafico($("#gpBias"), { series: [{ cor: cor("--late"), tipo: "linha", pontos: P("dtm", fmtMs) }], xTipo: "data", refs: [{ y: 0, rotulo: "sincronizado", cor: cor("--perfect") }], rotuloY: "ms" });
+  grafico($("#gpBpm"), { series: [{ nome: "Suportado", cor: cor("--ok"), tipo: "degrau", pontos: P("bpmSup", v => v + " BPM") }, { nome: "Máximo jogado", cor: cor("--texto-2"), tipo: "linha", tracejado: true, pontos: P("bpmMax", v => v + " BPM") }], xTipo: "data", yMin: 0, refs: [{ y: S.cfg.metaBpm, rotulo: "meta", cor: cor("--perfect") }] });
+  grafico($("#gpFadiga"), { series: [{ nome: "Decaimento (p.p.)", cor: cor("--alerta"), tipo: "linha", pontos: P("dec", v => fmt(v, 0, " p.p.")) }, { nome: "Sustentação (% da sessão)", cor: cor("--ok"), tipo: "linha", pontos: lista.map(r => [r.ep, r.dur ? r.sust / r.dur * 100 : null, fmt(r.sust / r.dur * 100, 0, "%")]) }], xTipo: "data" });
+  grafico($("#gpAcerto"), { series: [{ nome: "Acerto", cor: cor("--serie"), tipo: "linha", pontos: P("acerto", v => fmt(v, 0, "%")) }, { nome: "Perfect", cor: cor("--perfect"), tipo: "linha", pontos: P("perf", v => fmt(v, 0, "%")) }], xTipo: "data", yMin: 0, yMax: 100, refs: [{ y: S.cfg.metaAcerto, rotulo: "meta", cor: cor("--ok") }], fmtY: v => fmt(v, 0, "%") });
+}
+
+/* =================== Aba Adesão =================== */
+const inicioSemana = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x; };
+function estatAdesao(sessoes, fim = new Date()) {
+  const com = sessoes.filter(r => r.ep);
+  const semanas = [];
+  const semAtual = inicioSemana(fim);
+  const primeira = com.length ? inicioSemana(new Date(com[0].ep * 1000)) : semAtual;
+  const nSem = Math.min(8, Math.max(1, Math.round((semAtual - primeira) / 6048e5) + 1));
+  for (let i = nSem - 1; i >= 0; i--) {
+    const ini = new Date(semAtual); ini.setDate(ini.getDate() - 7 * i);
+    const f = new Date(ini); f.setDate(f.getDate() + 7);
+    const ss = com.filter(r => r.ep * 1000 >= ini && r.ep * 1000 < f);
+    semanas.push({ ini, n: ss.length, min: ss.reduce((s, r) => s + r.dur, 0) / 60, dias: new Set(ss.map(r => new Date(r.ep * 1000).toDateString())).size });
+  }
+  const completas = semanas.slice(0, -1), atual = semanas[semanas.length - 1];
+  const base = completas.length ? completas : semanas;
+  const cumpridas = base.filter(s => s.n >= S.cfg.metaSemana).length;
+  let seq = 0; for (let i = completas.length - 1; i >= 0 && completas[i].n >= S.cfg.metaSemana; i--) seq++;
+  return { semanas, atual, assiduidade: cumpridas / base.length * 100, seq, mediaSem: media(base.map(s => s.n)), mediaMin: media(base.map(s => s.min)) };
+}
+function renderizarAdesao() {
+  const alvo = $("#adesaoConteudo"), c = S.cfg;
+  if (!S.resumos.some(r => r.ep)) { alvo.innerHTML = `<div class="vazio">Ainda não há sessões com data registrada.</div>`; return; }
+  const a = estatAdesao(S.resumos);
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const iniCal = inicioSemana(hoje); iniCal.setDate(iniCal.getDate() - 28);
+  const porDia = {}; S.resumos.filter(r => r.ep).forEach(r => { const k = new Date(r.ep * 1000).toDateString(); porDia[k] = (porDia[k] || 0) + r.dur / 60; });
+  let cal = `<div></div>${["S", "T", "Q", "Q", "S", "S", "D"].map(d => `<div class="h">${d}</div>`).join("")}`;
+  for (let s = 0; s < 5; s++) {
+    const d0 = new Date(iniCal); d0.setDate(d0.getDate() + 7 * s);
+    cal += `<div class="s">${d0.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" })}</div>`;
+    for (let d = 0; d < 7; d++) {
+      const dia = new Date(d0); dia.setDate(dia.getDate() + d);
+      const min = porDia[dia.toDateString()] || 0;
+      const nv = min === 0 ? "" : min < c.metaMin / Math.max(1, c.metaSemana) ? "n1" : min < 2 * c.metaMin / Math.max(1, c.metaSemana) ? "n2" : "n3";
+      cal += `<div class="d ${nv} ${dia > hoje ? "fut" : ""}" title="${dia.toLocaleDateString("pt-BR")}: ${fmt(min, 1)} min">${dia.getDate()}</div>`;
+    }
+  }
+  alvo.innerHTML = `<div class="indicadores">
+      ${indicador("Sessões nesta semana", `${a.atual.n} de ${c.metaSemana}`, a.atual.n >= c.metaSemana ? "meta cumprida" : `faltam ${c.metaSemana - a.atual.n}`, a.atual.n >= c.metaSemana ? "bom" : "")}
+      ${indicador("Minutos nesta semana", `${fmt(a.atual.min, 0)} de ${c.metaMin}`, a.atual.min >= c.metaMin ? "meta cumprida" : `faltam ${fmt(c.metaMin - a.atual.min, 0)} min`, a.atual.min >= c.metaMin ? "bom" : "")}
+      ${indicador("Assiduidade", fmt(a.assiduidade, 0, "%"), "semanas com a meta de frequência", a.assiduidade >= 75 ? "bom" : "ruim")}
+      ${indicador("Frequência média", fmt(a.mediaSem, 1, " /sem"), fmt(a.mediaMin, 0, " min por semana"))}
+      ${indicador("Semanas seguidas na meta", a.seq, "sem contar a atual")}
+      ${indicador("Total praticado", fmt(S.resumos.reduce((s, r) => s + r.dur, 0) / 60, 0, " min"), `${S.resumos.length} sessões`)}
+    </div>
+    <div class="grade">
+      <div class="painel"><h3>Minutos por semana</h3><div class="grafico" id="gaMin"></div></div>
+      <div class="painel"><h3>Sessões por semana</h3><div class="grafico" id="gaSes"></div></div>
+      <div class="painel"><h3>Dias de treino (últimas 5 semanas)</h3><div class="calendario">${cal}</div><p class="nota">Cor mais intensa = mais minutos praticados no dia.</p></div>
+    </div>`;
+  const rot = a.semanas.map(s => s.ini.toLocaleDateString("pt-BR", { day: "2-digit", month: "2-digit" }));
+  grafico($("#gaMin"), { series: [{ cor: cor("--serie"), tipo: "barras", pontos: a.semanas.map((s, i) => [i, s.min, `${rot[i]}: ${fmt(s.min, 1)} min`]) }], xTipo: "cat", rotulosX: rot, yMin: 0, refs: [{ y: c.metaMin, rotulo: "meta", cor: cor("--ok") }] });
+  grafico($("#gaSes"), { series: [{ cor: cor("--early"), tipo: "barras", pontos: a.semanas.map((s, i) => [i, s.n, `${rot[i]}: ${s.n} sessões`]) }], xTipo: "cat", rotulosX: rot, yMin: 0, refs: [{ y: c.metaSemana, rotulo: "meta", cor: cor("--ok") }], fmtY: v => fmt(v, 0) });
+}
+
+/* =================== Relatório =================== */
+function isoDia(d) { const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 10); }
+function renderizarRelatorio() {
+  const c = S.cfg, alvo = $("#relConteudo");
+  const de = new Date($("#relDe").value + "T00:00:00"), ate = new Date($("#relAte").value + "T23:59:59");
+  const lista = S.resumos.filter(r => r.ep && r.ep * 1000 >= de && r.ep * 1000 <= ate);
+  const cab = `<div class="cab"><div><h2>Relatório de evolução do treino rítmico</h2><div style="color:#5E5986">Biofeedback de contração muscular com estímulo rítmico · jogo Robôs Exploradores</div></div>
+    <dl><dt>Paciente</dt><dd>${esc(c.paciente || "não informado")}</dd><dt>Prontuário</dt><dd>${esc(c.prontuario || "—")}</dd><dt>Músculo/grupo</dt><dd>${esc(c.musculo || "—")}</dd>
+    <dt>Período</dt><dd>${de.toLocaleDateString("pt-BR")} a ${ate.toLocaleDateString("pt-BR")}</dd><dt>Emitido em</dt><dd>${new Date().toLocaleString("pt-BR")}</dd></dl></div>`;
+  if (!lista.length) { alvo.innerHTML = `<div class="folha">${cab}<div class="vazio">Nenhuma sessão registrada neste período.</div></div>`; return; }
+  const k = Math.min(3, Math.ceil(lista.length / 2)), ini = lista.slice(0, k), fim = lista.slice(-k);
+  const m = (arr, ch) => media(arr.map(r => r[ch]).filter(v => !nulo(v)));
+  const linhas = [
+    ["Taxa de acerto", "acerto", v => fmt(v, 0, "%"), false],
+    ["Perfeito", "perf", v => fmt(v, 0, "%"), false],
+    ["Assincronia |Δt|", "adt", v => fmt(v, 0, " ms"), true],
+    ["Desvio médio (Δt)", "dtm", fmtMs, "zero"],
+    ["Latência ao estímulo", "lat", v => fmt(v, 0, " ms"), null],
+    ["Variabilidade (jitter)", "jit", v => fmt(v, 0, " ms"), true],
+    ["Decaimento por fadiga", "dec", v => fmt(v, 0, " p.p."), true],
+    ["Sustentação rítmica", "sust", v => mmss(v), false],
+    ["BPM suportado", "bpmSup", v => fmt(v, 0), false],
+    ["Índice de coordenação", "icc", v => fmt(v, 0), false]];
+  const avaliar = (a, b, dir) => {
+    if (nulo(a) || nulo(b) || dir === null || lista.length < 2) return "";
+    const melhora = dir === "zero" ? Math.abs(b) < Math.abs(a) : dir ? b < a : b > a;
+    if (Math.abs(b - a) < 1e-9) return "estável";
+    return `<span class="${melhora ? "melhor" : "pior"}">${melhora ? "melhora" : "piora"}</span>`;
+  };
+  const tab = linhas.map(([n, ch, f, dir]) => { const a = m(ini, ch), b = m(fim, ch); return `<tr><td>${n}</td><td>${f(a)}</td><td>${f(b)}</td><td>${nulo(a) || nulo(b) ? "—" : (b - a > 0 ? "+" : "") + fmt(b - a, ch === "sust" ? 0 : 0)}</td><td>${avaliar(a, b, dir)}</td></tr>`; }).join("");
+  const semanas = Math.max(1, (ate - de) / 6048e5), totMin = lista.reduce((s, r) => s + r.dur, 0) / 60;
+  const freq = lista.length / semanas, minSem = totMin / semanas;
+  const mAc = m(lista, "acerto"), mJ = m(lista, "jit"), bpmMaxSup = Math.max(...lista.map(r => r.bpmSup));
+  const metas = [
+    ["Frequência semanal", `${c.metaSemana} sessões`, fmt(freq, 1), freq >= c.metaSemana],
+    ["Minutos por semana", `${c.metaMin} min`, fmt(minSem, 0), minSem >= c.metaMin],
+    ["Taxa de acerto média", `≥ ${c.metaAcerto}%`, fmt(mAc, 0, "%"), mAc >= c.metaAcerto],
+    ["Jitter médio", `≤ ${c.metaJitter} ms`, nulo(mJ) ? "—" : fmt(mJ, 0, " ms"), !nulo(mJ) && mJ <= c.metaJitter],
+    ["Velocidade sustentada", `${c.metaBpm} BPM`, bpmMaxSup ? bpmMaxSup + " BPM" : "—", bpmMaxSup >= c.metaBpm]];
+  const nOk = metas.filter(x => x[3]).length;
+  const dIcc = m(fim, "icc") - m(ini, "icc"), dJ = m(fim, "jit") - m(ini, "jit"), dtmFim = m(fim, "dtm"), decFim = m(fim, "dec");
+  const sintese = lista.length < 2
+    ? `Foi registrada 1 sessão no período (${fmt(totMin, 1)} min). São necessárias ao menos duas sessões para a análise comparativa.`
+    : `No período foram realizadas ${lista.length} sessões (${fmt(totMin, 0)} min; média de ${fmt(freq, 1)} sessões por semana). ` +
+      `O Índice Composto de Coordenação passou de ${fmt(m(ini, "icc"), 0)} para ${fmt(m(fim, "icc"), 0)} (${dIcc >= 0 ? "+" : ""}${fmt(dIcc, 0)} pontos)` +
+      (nulo(dJ) ? ". " : `, e a variabilidade temporal (jitter) ${dJ < 0 ? "reduziu" : "aumentou"} ${fmt(Math.abs(dJ), 0)} ms, indicando ${dJ < 0 ? "maior" : "menor"} estabilidade do controle motor. `) +
+      (nulo(dtmFim) ? "" : `Nas sessões mais recentes o paciente ${Math.abs(dtmFim) < 20 ? "manteve-se sincronizado com o alvo" : dtmFim < 0 ? "tende a antecipar a contração" : "tende a atrasar a contração"} (Δt médio ${fmtMs(dtmFim)}). `) +
+      (nulo(decFim) ? "" : decFim > 10 ? `Há queda de desempenho ao longo da sessão (decaimento de ${fmt(decFim, 0)} p.p.), sugestiva de fadiga neuromotora. ` : `A resistência à fadiga é adequada (decaimento de ${fmt(decFim, 0)} p.p.). `) +
+      `${nOk} de ${metas.length} metas terapêuticas foram cumpridas.`;
+  alvo.innerHTML = `<div class="folha">${cab}
+    <h3>Síntese</h3><p class="sintese">${sintese}</p>
+    <h3>Comparativo: início × fim do período</h3>
+    <p style="color:#5E5986;font-size:.9rem;margin-top:0">Média das ${k} primeiras e das ${k} últimas sessões do período.</p>
+    <div class="rolagem"><table><thead><tr><th>Indicador</th><th>Início</th><th>Atual</th><th>Variação</th><th>Avaliação</th></tr></thead><tbody>${tab}</tbody></table></div>
+    <h3>Cumprimento de metas</h3>
+    <div class="rolagem"><table><thead><tr><th>Meta</th><th>Prescrito</th><th>Realizado</th><th>Situação</th></tr></thead><tbody>
+      ${metas.map(x => `<tr><td>${x[0]}</td><td>${x[1]}</td><td>${x[2]}</td><td><span class="pilula ${x[3] ? "ok" : "nao"}">${x[3] ? "Atingida" : "Não atingida"}</span></td></tr>`).join("")}</tbody></table></div>
+    <h3>Evolução da coordenação e da variabilidade motora</h3>
+    <div class="grafico" id="grIcc"></div>
+    <div class="grafico" id="grLat" style="margin-top:14px"></div>
+    <h3>Resistência à fadiga</h3>
+    <div class="grafico" id="grFad"></div>
+    <h3>Sessões do período</h3>
+    <div class="rolagem"><table><thead><tr><th>Data e hora</th><th>Duração</th><th>Energia</th><th>Acerto</th><th>Δt</th><th>Jitter</th><th>Decaim.</th><th>BPM sup.</th><th>ICC</th></tr></thead><tbody>
+      ${lista.map(r => `<tr><td>${dataHora(r.ep)}</td><td>${mmss(r.dur)}</td><td>${r.sc}</td><td>${fmt(r.acerto, 0, "%")}</td><td>${fmtMs(r.dtm)}</td><td>${nulo(r.jit) ? "—" : fmt(r.jit, 0)}</td><td>${nulo(r.dec) ? "—" : fmt(r.dec, 0)}</td><td>${r.bpmSup || "—"}</td><td>${fmt(r.icc, 0)}</td></tr>`).join("")}</tbody></table></div>
+    <h3>Observações clínicas</h3>
+    <div class="notas" contenteditable="true" id="notasClinicas" aria-label="Observações clínicas">${esc(S.notas || "")}</div>
+    <div class="assinatura"><div>${esc(c.terapeuta || "Fisioterapeuta responsável")}<br>assinatura e CREFITO</div><div>Data</div></div>
+  </div>`;
+  $("#notasClinicas").addEventListener("input", e => S.notas = e.target.innerText);
+  const P = (ch, f) => lista.filter(r => !nulo(r[ch])).map(r => [r.ep, r[ch], `${dataHora(r.ep)} · ${f(r[ch])}`]);
+  grafico($("#grIcc"), { titulo: "ICC", series: [{ nome: "Índice de coordenação", cor: "#2F80FF", tipo: "linha", pontos: P("icc", v => fmt(v, 0)) }], xTipo: "data", yMin: 0, yMax: 100, tendencia: true, altura: 220, largura: 720 });
+  grafico($("#grLat"), { series: [{ nome: "Jitter (ms)", cor: "#7A4FE0", tipo: "linha", pontos: P("jit", v => fmt(v, 0, " ms")) }, { nome: "Assincronia |Δt| (ms)", cor: "#E0457B", tipo: "linha", pontos: P("adt", v => fmt(v, 0, " ms")) }, { nome: "Latência ao estímulo (ms)", cor: "#E07B00", tipo: "linha", tracejado: true, pontos: P("lat", v => fmt(v, 0, " ms")) }], xTipo: "data", yMin: 0, altura: 230, largura: 720, rotuloY: "ms" });
+  grafico($("#grFad"), { series: [{ nome: "Acerto no 1º terço", cor: "#1F9D6B", tipo: "linha", pontos: P("accIni", v => fmt(v, 0, "%")) }, { nome: "Acerto no último terço", cor: "#D2541E", tipo: "linha", pontos: P("accFim", v => fmt(v, 0, "%")) }], xTipo: "data", yMin: 0, yMax: 100, fmtY: v => fmt(v, 0, "%"), altura: 220, largura: 720 });
+}
+function exportarCsv() {
+  const cols = ["id", "data_hora", "duracao_s", "energia", "portais", "perfeito", "bom_antes", "bom_depois", "sem_contracao", "cedo", "tarde", "fora_do_tempo", "fora_antecipadas", "fora_atrasadas", "acerto_pct", "perfect_pct", "dt_medio_ms", "assincronia_ms", "latencia_estimulo_ms", "jitter_ms", "jitter_norm_pct", "acerto_inicio_pct", "acerto_fim_pct", "decaimento_pp", "sustentacao_s", "bpm_max", "bpm_suportado", "combo_max", "icc"];
+  const ks = ["id", "ep", "dur", "sc", "alvos", "P", "E", "L", "M", "C", "T", "X", "Xa", "Xd", "acerto", "perf", "dtm", "adt", "lat", "jit", "jitN", "accIni", "accFim", "dec", "sust", "bpmMax", "bpmSup", "combo", "icc"];
+  const linhas = [cols.join(";")].concat(S.resumos.map(r => ks.map(k => k === "ep" ? dataHora(r.ep) : nulo(r[k]) ? "" : String(typeof r[k] === "number" ? +r[k].toFixed(2) : r[k]).replace(".", ",")).join(";")));
+  const blob = new Blob(["\ufeff" + linhas.join("\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `robos_exploradores_${(S.cfg.paciente || "paciente").replace(/\s+/g, "_")}.csv`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+/* =================== Ajustes =================== */
+function aplicarCfgNaTela() {
+  const f = $("#formCfg");
+  for (const [k, v] of Object.entries(S.cfg)) if (f.elements[k]) f.elements[k].value = v;
+  $("#nomePaciente").textContent = S.cfg.paciente ? S.cfg.paciente + (S.cfg.musculo ? " · " + S.cfg.musculo : "") : "Paciente não informado";
+}
+async function salvarCfg() {
+  const f = $("#formCfg"), novo = { ...S.cfg };
+  for (const k of Object.keys(CFG_PADRAO)) if (f.elements[k]) novo[k] = typeof CFG_PADRAO[k] === "number" ? Number(f.elements[k].value) || 0 : f.elements[k].value.trim();
+  S.cfg = novo;
+  try {
+    if (!S.demo) await api("/api/config", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(novo) });
+    $("#cfgMsg").textContent = S.demo ? "Ajustes aplicados (demonstração, não gravados)." : "Ajustes salvos no ESP32.";
+  } catch { $("#cfgMsg").textContent = "Não foi possível salvar: verifique a conexão com o ESP32."; }
+  aplicarCfgNaTela(); renderizarHistorico();
+}
+
+/* =================== Treino com IA (postura) =================== */
+// Pose (YOLOv8-pose em ONNX, no navegador) + classificador de postura (regressão logística).
+// Mesmo pipeline do index.html original; só muda a forma de desenhar o esqueleto sobre o vídeo.
+const PO = {
+  pasta: "modelo_postura/",
+  ortUrl: "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/ort.min.js",
+  TAM: 320, KPTS: 4, PAD: 114,
+  sessao: null, pesos: null, stream: null, timer: null, ocupado: false, ultimo: 0,
+  ultimoEnvio: 0, ultimoStatusEnviado: null,
+  entrada: Object.assign(document.createElement("canvas"), { width: 320, height: 320 }),
+};
+PO.ctxEntrada = PO.entrada.getContext("2d", { willReadFrequently: true });
+
+function poMsg(texto, erro = false) { const el = $("#poMsg"); el.textContent = texto; el.classList.toggle("erro", erro); }
+function poStatus(classe, texto) { $("#poDot").className = "po-dot " + classe; $("#poStatus").textContent = texto; }
+
+function poCarregarOrt() {
+  if (window.ort) return Promise.resolve();
+  return new Promise((ok, falha) => {
+    const s = document.createElement("script");
+    s.src = PO.ortUrl;
+    s.onload = ok;
+    s.onerror = () => falha(new Error("não consegui baixar o ONNX Runtime (verifique a internet)"));
+    document.head.appendChild(s);
+  });
+}
+
+async function poCarregarModelo() {
+  if (PO.sessao) return;
+  poMsg("carregando modelo de postura…");
+  await poCarregarOrt();
+  let respModelo, respPesos;
+  try {
+    [respModelo, respPesos] = await Promise.all([fetch(PO.pasta + "best.onnx"), fetch(PO.pasta + "classificador_postura.json")]);
+  } catch {
+    throw new Error(`não consegui ler ${PO.pasta} (abra o painel por um servidor local, não pelo arquivo direto)`);
+  }
+  if (!respModelo.ok || !respPesos.ok) throw new Error(`arquivos do modelo não encontrados em ${PO.pasta}`);
+  PO.pesos = await respPesos.json();
+  PO.sessao = await ort.InferenceSession.create(new Uint8Array(await respModelo.arrayBuffer()), {
+    executionProviders: ["wasm"], graphOptimizationLevel: "all",
+  });
+}
+
+// Letterbox 320x320 (cinza 114) + normalização RGB 0-1 em NCHW.
+function poPreprocessar(video) {
+  const vw = video.videoWidth, vh = video.videoHeight, T = PO.TAM;
+  const escala = Math.min(T / vw, T / vh);
+  const nw = Math.round(vw * escala), nh = Math.round(vh * escala);
+  const padX = Math.floor((T - nw) / 2), padY = Math.floor((T - nh) / 2);
+  const c = PO.ctxEntrada;
+  c.fillStyle = `rgb(${PO.PAD},${PO.PAD},${PO.PAD})`;
+  c.fillRect(0, 0, T, T);
+  c.drawImage(video, 0, 0, vw, vh, padX, padY, nw, nh);
+  const px = c.getImageData(0, 0, T, T).data, total = T * T;
+  const chw = new Float32Array(3 * total);
+  for (let i = 0; i < total; i++) {
+    chw[i] = px[i * 4] / 255;
+    chw[total + i] = px[i * 4 + 1] / 255;
+    chw[2 * total + i] = px[i * 4 + 2] / 255;
+  }
+  return { tensor: new ort.Tensor("float32", chw, [1, 3, T, T]), escala, padX, padY, vw, vh };
+}
+
+// Saída YOLOv8-pose: [1, 5 + 3*KPTS, N]. Pega a âncora de maior confiança (1 pessoa por vez, sem NMS).
+function poDecodificar(saida, confMin) {
+  const N = saida.dims[2], d = saida.data;
+  let melhor = null;
+  for (let a = 0; a < N; a++) {
+    const conf = d[4 * N + a];
+    if (conf < confMin || (melhor && conf <= melhor.conf)) continue;
+    const kpts = [];
+    for (let k = 0; k < PO.KPTS; k++) kpts.push([d[(5 + k * 3) * N + a], d[(5 + k * 3 + 1) * N + a]]);
+    melhor = { conf, kpts };
+  }
+  return melhor;
+}
+
+// Features geométricas (mesmas fórmulas do notebook). Ângulos não mudam com a escala/translação do letterbox.
+function poAngulo(p1, p2, p3) {
+  const v1 = [p1[0] - p2[0], p1[1] - p2[1]], v2 = [p3[0] - p2[0], p3[1] - p2[1]];
+  const dot = v1[0] * v2[0] + v1[1] * v2[1];
+  const cos = Math.max(-1, Math.min(1, dot / (Math.hypot(...v1) * Math.hypot(...v2) + 1e-8)));
+  return Math.acos(cos) * 180 / Math.PI;
+}
+function poDesvioVertical(topo, base) {
+  return Math.atan2(Math.abs(base[0] - topo[0]), Math.abs(base[1] - topo[1]) + 1e-8) * 180 / Math.PI;
+}
+function poFeatures([cervical, toracica, lombar, sacral]) {
+  return [poAngulo(cervical, toracica, lombar), poAngulo(toracica, lombar, sacral), poDesvioVertical(cervical, sacral)];
+}
+
+// Regressão logística: padroniza, pondera e aplica a sigmoide.
+function poClassificar(feats) {
+  const P = PO.pesos;
+  let z = P.intercept;
+  for (let i = 0; i < feats.length; i++) z += ((feats[i] - P.scaler_mean[i]) / P.scaler_scale[i]) * P.coef[i];
+  const prob = 1 / (1 + Math.exp(-z));
+  return { correta: prob > 0.5, prob };
+}
+
+// Converte um ponto do espaço 320x320 para o canvas, respeitando o object-fit: contain do vídeo.
+function poParaTela([x, y], meta, W, H) {
+  const s = Math.min(W / meta.vw, H / meta.vh);
+  const offX = (W - meta.vw * s) / 2, offY = (H - meta.vh * s) / 2;
+  return [offX + ((x - meta.padX) / meta.escala) * s, offY + ((y - meta.padY) / meta.escala) * s];
+}
+
+function poDesenhar(kpts, meta, correta) {
+  const cv = $("#poOverlay"), g = cv.getContext("2d");
+  g.clearRect(0, 0, cv.width, cv.height);
+  const pts = kpts.map(p => poParaTela(p, meta, cv.width, cv.height));
+  g.strokeStyle = g.fillStyle = cor(correta ? "--ok" : "--miss");
+  g.lineWidth = 3;
+  g.beginPath();
+  pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y)));
+  g.stroke();
+  pts.forEach(([x, y]) => { g.beginPath(); g.arc(x, y, 5, 0, Math.PI * 2); g.fill(); });
+}
+
+/* ---- Treino supervisionado: envio do status para a ESP32 ---- */
+// A ESP32 mostra "corrija a postura" enquanto receber "incorreta" (o aviso expira sozinho se o envio parar).
+const PO_IP_CHAVE = "fisioritmo.esp32";
+const poIpEsp = () => $("#poIp").value.trim();
+function poEspMsg(texto, erro = false) { const el = $("#poEspMsg"); el.textContent = texto; el.classList.toggle("erro", erro); }
+
+async function poEnviarEsp(status) {
+  const ip = poIpEsp();
+  if (!ip) return;
+  PO.ultimoEnvio = performance.now();
+  PO.ultimoStatusEnviado = status;
+  try {
+    await fetch(`http://${ip}/api/postura`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ status }),
+    });
+    poEspMsg(status === "incorreta" ? `aviso "corrija a postura" enviado para ${ip}` : `ESP32 ${ip}: sem aviso`);
+  } catch {
+    poEspMsg(`não consegui falar com a ESP32 em ${ip} (confira o IP e se o PC está na mesma rede)`, true);
+  }
+}
+
+// Só envia com o treino supervisionado ligado. Repete o mesmo status a cada ~1 s (renova o aviso).
+function poSincronizarEsp(status) {
+  if (!$("#poSupervisionado").checked) return;
+  if (status === PO.ultimoStatusEnviado && performance.now() - PO.ultimoEnvio < 1000) return;
+  poEnviarEsp(status);
+}
+
+// Ao parar ou desligar o treino, apaga um aviso que possa estar aceso na ESP32.
+function poLimparEsp() {
+  if (PO.ultimoStatusEnviado === "incorreta") poEnviarEsp("nenhuma");
+  PO.ultimoStatusEnviado = null;
+}
+
+function poLimparTela() { const cv = $("#poOverlay"); cv.getContext("2d").clearRect(0, 0, cv.width, cv.height); }
+function poAjustarTela() { const w = document.querySelector("#aba-treino .video-wrap"); $("#poOverlay").width = w.clientWidth; $("#poOverlay").height = w.clientHeight; }
+
+async function poCiclo() {
+  const video = $("#poVideo");
+  if (PO.ocupado || !PO.sessao || video.videoWidth === 0) return;
+  PO.ocupado = true;
+  try {
+    const confMin = parseFloat($("#poConf").value);
+    const meta = poPreprocessar(video);
+    const saida = await PO.sessao.run({ [PO.sessao.inputNames[0]]: meta.tensor });
+    const det = poDecodificar(saida[PO.sessao.outputNames[0]], confMin);
+
+    const agora = performance.now();
+    if (PO.ultimo) $("#poFps").textContent = (1000 / (agora - PO.ultimo)).toFixed(1) + " fps";
+    PO.ultimo = agora;
+
+    if (!det) {
+      poStatus("", "pessoa não detectada");
+      poLimparTela();
+      poSincronizarEsp("nenhuma");
+      return;
+    }
+    const feats = poFeatures(det.kpts);
+    const r = poClassificar(feats);
+    $("#poR_conf").textContent = fmt(det.conf, 2);
+    $("#poR_prob").textContent = fmt(r.prob, 2);
+    $("#poR_ang1").textContent = fmt(feats[0], 1, "°");
+    $("#poR_ang2").textContent = fmt(feats[1], 1, "°");
+    $("#poR_desvio").textContent = fmt(feats[2], 1, "°");
+    poStatus(r.correta ? "ok" : "bad", r.correta ? "postura correta" : "postura incorreta");
+    poDesenhar(det.kpts, meta, r.correta);
+    poSincronizarEsp(r.correta ? "correta" : "incorreta");
+  } catch (e) {
+    poParar("erro na análise: " + e.message, true);
+  } finally {
+    PO.ocupado = false;
+  }
+}
+
+async function poIniciar() {
+  $("#poStart").disabled = true;
+  try {
+    if (!window.isSecureContext || !navigator.mediaDevices) {
+      throw new Error("a câmera só funciona em localhost ou HTTPS (abra o painel pelo computador, ex.: http://localhost:8000/dashboard.html)");
+    }
+    await poCarregarModelo();
+    poMsg("pedindo acesso à câmera…");
+    PO.stream = await navigator.mediaDevices.getUserMedia({ video: { width: 640, height: 480 } });
+    const video = $("#poVideo");
+    video.srcObject = PO.stream;
+    await video.play();
+    poAjustarTela();
+    PO.timer = setInterval(poCiclo, parseInt($("#poIntervalo").value, 10));
+    $("#poStop").disabled = false;
+    poStatus("", "analisando…");
+    poMsg("treino em andamento: mantenha-se de frente para a câmera.");
+  } catch (e) {
+    const motivo = e.name === "NotAllowedError" ? "permissão da câmera negada (libere o acesso no navegador)"
+      : e.name === "NotFoundError" ? "nenhuma câmera encontrada"
+      : e.message;
+    poParar("não foi possível iniciar: " + motivo, true);
+  }
+}
+
+function poParar(msg = "câmera parada.", erro = false) {
+  clearInterval(PO.timer); PO.timer = null;
+  poLimparEsp();
+  if (PO.stream) PO.stream.getTracks().forEach(t => t.stop());
+  PO.stream = null;
+  $("#poVideo").srcObject = null;
+  PO.ultimo = 0;
+  poLimparTela();
+  poStatus("", "parado");
+  $("#poFps").textContent = "-- fps";
+  $("#poStart").disabled = false;
+  $("#poStop").disabled = true;
+  poMsg(msg, erro);
+}
+
+$("#poStart").addEventListener("click", poIniciar);
+$("#poStop").addEventListener("click", () => poParar());
+$("#poIntervalo").addEventListener("change", () => {
+  if (!PO.timer) return;
+  clearInterval(PO.timer);
+  PO.timer = setInterval(poCiclo, parseInt($("#poIntervalo").value, 10));
+});
+window.addEventListener("resize", () => { if (PO.timer) poAjustarTela(); });
+
+$("#poSupervisionado").addEventListener("change", () => {
+  if (!$("#poSupervisionado").checked) { poLimparEsp(); poEspMsg("treino supervisionado desligado: a ESP32 não recebe avisos."); return; }
+  poEspMsg(poIpEsp() ? "treino supervisionado ligado: o aviso aparece na ESP32 quando a postura estiver incorreta." : "informe o IP da ESP32 para enviar o aviso.", !poIpEsp());
+});
+$("#poIp").addEventListener("change", () => {
+  try { localStorage.setItem(PO_IP_CHAVE, poIpEsp()); } catch { /* sem armazenamento: só não lembra o IP */ }
+  PO.ultimoStatusEnviado = null;
+});
+try { $("#poIp").value = localStorage.getItem(PO_IP_CHAVE) || ""; } catch { /* idem */ }
+
+/* =================== Navegação =================== */
+function trocarAba(nome) {
+  if (S.aba === "treino" && nome !== "treino") poParar("câmera parada ao trocar de aba.");
+  S.aba = nome;
+  document.querySelectorAll("nav.abas button").forEach(b => b.setAttribute("aria-selected", b.dataset.aba === nome));
+  document.querySelectorAll("main > section").forEach(s => s.hidden = s.id !== "aba-" + nome);
+  renderizarAbaAtual();
+}
+function renderizarAbaAtual() {
+  if (S.aba === "sessao") renderizarSessao();
+  if (S.aba === "progressao") renderizarProgressao();
+  if (S.aba === "adesao") renderizarAdesao();
+  if (S.aba === "relatorio") renderizarRelatorio();
+}
+function renderizarHistorico() { preencherSeletorSessao(); renderizarAbaAtual(); }
+
+document.querySelectorAll("nav.abas button").forEach(b => b.addEventListener("click", () => trocarAba(b.dataset.aba)));
+$("#selSessao").addEventListener("change", renderizarSessao);
+$("#selPeriodo").addEventListener("change", renderizarProgressao);
+$("#relDe").addEventListener("change", renderizarRelatorio);
+$("#relAte").addEventListener("change", renderizarRelatorio);
+$("#btnPdf").addEventListener("click", () => window.print());
+$("#btnCsv").addEventListener("click", exportarCsv);
+$("#btnSalvarCfg").addEventListener("click", salvarCfg);
+$("#btnEncerrar").addEventListener("click", async () => { if (S.demo) { demo.fimForcado = true; return; } try { await api("/api/encerrar", { method: "POST" }); } catch { } });
+$("#progConteudo").addEventListener("click", async e => {
+  const ver = e.target.closest("[data-ver]"), apg = e.target.closest("[data-apagar]");
+  if (ver) { trocarAba("sessao"); $("#selSessao").value = ver.dataset.ver; renderizarSessao(); }
+  if (apg && confirm("Apagar esta sessão do histórico? Esta ação não pode ser desfeita.")) {
+    const id = +apg.dataset.apagar;
+    try { if (!S.demo) await api("/api/apagar?id=" + id, { method: "POST" }); S.resumos = S.resumos.filter(r => r.id !== id); renderizarHistorico(); } catch { alert("Não foi possível apagar: encerre a sessão em andamento ou verifique a conexão."); }
+  }
+});
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => renderizarAbaAtual());
+let tRedim; window.addEventListener("resize", () => { clearTimeout(tRedim); tRedim = setTimeout(renderizarAbaAtual, 250); });
+window.addEventListener("beforeprint", () => { if (S.aba === "relatorio") renderizarRelatorio(); });
+
+/* =================== Modo demonstração =================== */
+const demo = { t0: 0, eventos: [], seq: 0, fimForcado: false, gerados: new Set(), sid: 1 };
+function rnd(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s ^= s >>> 17; s ^= s << 5; return ((s >>> 0) % 1e6) / 1e6; }; }
+function normal(r) { return Math.sqrt(-2 * Math.log(r() + 1e-9)) * Math.cos(2 * Math.PI * r()); }
+// Simula uma sessão do jogo: 1 portal por ciclo de 4 tempos; fases = [fase inicial, fase depois de 55%]
+function simularSessao(r, habil, fases, dur) {
+  const evs = []; let t = 8 * 30000 / BPM_FASE[fases[0] - 1]; const troca = fases.length > 1 ? dur * .55 : Infinity;
+  while (t < dur) {
+    const f = t < troca ? fases[0] : fases[1], p = Math.round(60000 / BPM_FASE[f - 1]), alvoT = t + 3.25 * p;
+    const fad = t / dur, esc = p / 1000;
+    const pResp = Math.max(.25, habil.base - fad * habil.fadiga - (f >= 3 ? .1 * (1 - habil.nivel) : 0));
+    if (r() < habil.fora) evs.push({ t: alvoT - 2 * p, r: "X", dt: -Math.round(p * (1.8 + r() * .4)), p, f });
+    if (r() < pResp) {
+      let dt = Math.round(habil.vies * esc + normal(r) * habil.sd * Math.sqrt(esc) * (1 + fad * .4));
+      dt = Math.max(-Math.round(AVISO[f - 1] * p) + 5, Math.min(p - 5, dt));
+      const q = Math.abs(dt) <= JANELA_PERF * p ? "P" : Math.abs(dt) <= JANELA_BOM * p ? (dt < 0 ? "E" : "L") : dt < 0 ? "C" : "T";
+      evs.push({ t: alvoT + dt, r: q, dt, p, f });
+    } else evs.push({ t: alvoT, r: "M", dt: 0, p, f });
+    t += 4 * p;
+  }
+  return evs.sort((a, b) => a.t - b.t).map(e => ({ ...e, t: Math.max(0, Math.round(e.t)) }));
+}
+const energia = evs => evs.reduce((s, e) => s + (e.r === "P" ? 2 : e.r === "E" || e.r === "L" ? 1 : 0), 0);
+function montarDemo() {
+  S.demo = true; $("#avisoDemo").hidden = false; definirConexao("demo", "Demonstração");
+  S.cfg = { ...CFG_PADRAO, paciente: "Maria S. (exemplo)", prontuario: "000123", terapeuta: "Dra. Ana Lima", musculo: "quadríceps direito", metaBpm: 108 };
+  aplicarCfgNaTela();
+  const r = rnd(20261007), agora = Date.now() / 1000, N = 26;
+  let ep = agora - 62 * 86400;
+  for (let i = 0; i < N; i++) {
+    ep += (1.6 + r() * 1.8) * 86400; if (ep > agora - 3600) ep = agora - 3600 * (N - i);
+    const d = new Date(ep * 1000); d.setHours(8 + Math.floor(r() * 3), Math.floor(r() * 60)); const e = Math.floor(d / 1000);
+    const pr = i / (N - 1);
+    const hab = { base: .74 + .22 * pr, fadiga: .30 - .2 * pr, sd: 150 - 85 * pr, vies: -80 + 65 * pr, fora: .14 - .1 * pr, nivel: pr };
+    const fases = pr < .3 ? [1] : pr < .55 ? [2] : pr < .8 ? [2, 3] : [3, 4];
+    const dur = (130 + r() * 30) * 1000;
+    const evs = simularSessao(r, hab, fases, dur);
+    const res = resumir(evs, dur, { id: i + 1, ep: e, jogo: 2, fIni: fases[0], pps: 60, jan: JANELA_BOM });
+    res.sc = energia(evs);
+    S.resumos.push(res); S.cacheEventos[i + 1] = evs;
+  }
+  demo.t0 = performance.now();
+}
+function demoLive() {
+  const f = 2, p = 625, ciclo = 4 * p, agora = performance.now(), ms = agora - demo.t0, durSessao = 90000;
+  if (ms > durSessao + 4000 || demo.fimForcado) { demo.t0 = agora; demo.eventos = []; demo.gerados.clear(); demo.fimForcado = false; demo.sid++; }
+  const on = ms < durSessao, tc = ms - ciclo;                 // 1º ciclo = compasso de contagem
+  let vez = -1;
+  if (on && tc >= 0) { const b = (tc % ciclo) / p; vez = b < .25 ? 2 : b < 1.25 ? 0 : b < 2.25 ? 1 : 2; }
+  let contr = false;
+  for (let k = 0; ciclo + k * ciclo + 3.25 * p < Math.min(ms, durSessao); k++) {
+    const alvoT = ciclo + k * ciclo + 3.25 * p, rr = rnd(demo.sid * 1000 + k), u = rr();
+    const dt = Math.round(-25 + normal(rr) * 95);
+    const tipo = u < .07 ? "M" : u < .11 ? "X" : Math.abs(dt) <= JANELA_PERF * p ? "P" : Math.abs(dt) <= JANELA_BOM * p ? (dt < 0 ? "E" : "L") : dt < 0 ? "C" : "T";
+    const tReal = tipo === "X" ? alvoT - 2 * p : tipo === "M" ? alvoT + p : alvoT + dt;
+    if (ms >= tReal && ms < tReal + 300 && tipo !== "M") contr = true;
+    if (ms >= tReal && !demo.gerados.has(k)) {
+      demo.gerados.add(k);
+      let cb = 0; for (let i = demo.eventos.length - 1; i >= 0 && HIT(demo.eventos[i].r); i--) cb++;
+      const ev = { s: ++demo.seq, r: tipo, dt: tipo === "M" ? 0 : tipo === "X" ? -Math.round(p * 2) : dt, p, f, cb: HIT(tipo) ? cb + 1 : 0, t: Math.round(tReal) };
+      ev.sc = energia(demo.eventos) + energia([ev]);
+      demo.eventos.push(ev);
+    }
+  }
+  const novos = demo.eventos.filter(e => e.s > S.seq);
+  const ult = demo.eventos[demo.eventos.length - 1];
+  const alvos = demo.eventos.filter(e => e.r !== "X");
+  return { on: on ? 1 : 0, c: on && contr ? 1 : 0, cal: 0, vez, niv: f, fase: "PROGRESSAO", bpm: BPM_FASE[f - 1], sc: ult ? ult.sc : 0, cb: ult ? ult.cb : 0,
+    alvos: alvos.length, ac: alvos.filter(e => HIT(e.r)).length, ms: Math.min(ms, durSessao), sid: demo.sid, prt: alvos.length, pps: 34,
+    jan: JANELA_BOM, jp: JANELA_PERF, salv: 0, rel: 1, ult: 0, seq: demo.seq, ev: novos };
+}
+
+/* =================== Início =================== */
+(async function iniciar() {
+  const hoje = new Date(), mesAtras = new Date(); mesAtras.setDate(mesAtras.getDate() - 30);
+  $("#relDe").value = isoDia(mesAtras); $("#relAte").value = isoDia(hoje);
+  let temEsp = false;
+  if (location.protocol.startsWith("http")) {
+    try { await api("/api/live?s=0"); temEsp = true; } catch { }
+  }
+  if (!temEsp) montarDemo();
+  else {
+    try { await api("/api/hora?e=" + Math.floor(Date.now() / 1000), { method: "POST" }); } catch { }
+    await carregarConfig();
+    try { await carregarResumos(); } catch { }
+  }
+  renderizarHistorico();
+  cicloAoVivo();
+})();
+</script>
+</body>
+</html>
